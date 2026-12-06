@@ -3,7 +3,8 @@
 
 Sources (edit these):
     index.html                         landing page, authored as an Artifact fragment
-    content/understanding-bottleneck.md  the essay, Chinese first, then English, then references
+    content/understanding-bottleneck.md  the essay in English (as published on X)
+    content/understanding-bottleneck.zh.md  an earlier Chinese draft (not published)
     benchmark/report.html              the English benchmark report (Artifact fragment,
                                        copied from evalwatch-mvp/benchmarks/glassbox/results)
     assets/                            logo, favicon, product media
@@ -243,16 +244,10 @@ def render_md(md: str) -> tuple[str, list[tuple[str, str]], str]:
 
 
 def build_essay() -> None:
-    md = (ROOT / "content" / "understanding-bottleneck.md").read_text(encoding="utf-8")
-    # Layout of the source: "# <zh title> ... # <en title> ... ## References / 参考文献 ..."
-    heads = [m.start() for m in re.finditer(r"^# ", md, re.M)]
-    refs_at = re.search(r"^## References", md, re.M).start()
-    zh_md, en_md, refs_md = md[heads[0]:heads[1]], md[heads[1]:refs_at], md[refs_at:]
-
-    zh_html, zh_toc, zh_title = render_md(zh_md)
+    # The published X Article, links inline. (A Chinese draft is kept in
+    # content/understanding-bottleneck.zh.md but is not published.)
+    en_md = (ROOT / "content" / "understanding-bottleneck.md").read_text(encoding="utf-8")
     en_html, en_toc, en_title = render_md(en_md)
-    refs_items = re.findall(r"^\d+\.\s+(.*)$", refs_md, re.M)
-    refs_html = "".join(f"<li>{inline_md(r)}</li>" for r in refs_items)
 
     def toc_html(toc):
         return "".join(f'<li><a href="#{sid}">{inline_md(t)}</a></li>' for sid, t in toc)
@@ -260,13 +255,8 @@ def build_essay() -> None:
     tpl = (ROOT / "content" / "essay-template.html").read_text(encoding="utf-8")
     page = (
         tpl.replace("{{EN_TITLE}}", inline_md(en_title))
-        .replace("{{ZH_TITLE}}", inline_md(zh_title))
         .replace("{{EN_BODY}}", en_html.replace('id="s', 'id="en-s'))
-        .replace("{{ZH_BODY}}", zh_html.replace('id="s', 'id="zh-s'))
         .replace("{{EN_TOC}}", toc_html(en_toc).replace('href="#s', 'href="#en-s'))
-        .replace("{{ZH_TOC}}", toc_html(zh_toc).replace('href="#s', 'href="#zh-s'))
-        .replace("{{REFS}}", refs_html)
-        .replace("{{REF_COUNT}}", str(len(refs_items)))
     )
     title, body = split_title(page, en_title)
     out_dir = DIST / "blog" / "understanding-bottleneck"
@@ -276,8 +266,8 @@ def build_essay() -> None:
         PAGE.format(
             lang="en", html_attrs="", title=title,
             description=(
-                "As AI begins improving AI, the scarcest capability is no longer getting "
-                "the right answer. It is understanding what changed, and whether to trust it."
+                "As AI gets better at improving itself, are we getting equally good at "
+                "understanding what has improved?"
             ),
             og_type="article", asset_prefix="../../", fonts=FONTS, reset=RESET,
             body=body.strip(),

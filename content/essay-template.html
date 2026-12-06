@@ -1,4 +1,4 @@
-<title>Understanding Is the Scarcest Capability — EvalVitals</title>
+<title>Understanding Is Becoming the Bottleneck in AI — EvalVitals</title>
 
 <style>
   :root {
@@ -78,9 +78,6 @@
   .btn.ghost { border: 1px solid var(--hairline); background: var(--panel); color: var(--ink); }
   .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
 
-  [data-lang] { display: none; }
-  body.en [data-lang="en"], body.zh [data-lang="zh"] { display: revert; }
-  body.en .toc [data-lang="en"], body.zh .toc [data-lang="zh"] { display: block; }
 
   .rise { opacity: 0; transform: translateY(18px); filter: blur(6px); animation: rise 1s var(--ease) forwards; }
   .rise.d1 { animation-delay: .08s; } .rise.d2 { animation-delay: .18s; } .rise.d3 { animation-delay: .3s; }
@@ -104,21 +101,15 @@
     <nav>
       <a href="../../#writing">Blog</a>
       <a href="../../benchmark/">Benchmark</a>
-      <div class="lang" role="group" aria-label="Language">
-        <button type="button" data-set="en" aria-pressed="true">EN</button>
-        <button type="button" data-set="zh" aria-pressed="false">中文</button>
-      </div>
     </nav>
   </div>
 </header>
 
 <section class="hero">
   <div class="eyebrow rise" data-lang="en">Essay · Model understanding</div>
-  <div class="eyebrow rise" data-lang="zh">深度文章 · 模型理解</div>
   <h1 class="rise d1" data-lang="en">{{EN_TITLE}}</h1>
-  <h1 class="rise d1 zh" lang="zh" data-lang="zh">{{ZH_TITLE}}</h1>
   <div class="byline rise d2">
-    <span><b>Shaun (Xiaoxiao) Li</b> · <span data-lang="en">Founder, EvalVitals</span><span data-lang="zh">EvalVitals 创始人</span></span>
+    <span><b>Shaun (Xiaoxiao) Li</b></span>
     <span>Dec 2026</span>
   </div>
 </section>
@@ -126,20 +117,13 @@
 <div class="layout">
   <nav class="toc" aria-label="Contents">
     <div class="k" data-lang="en">Contents</div>
-    <div class="k" data-lang="zh">目录</div>
     <ul data-lang="en">{{EN_TOC}}</ul>
-    <ul data-lang="zh">{{ZH_TOC}}</ul>
   </nav>
   <div>
     <article class="rise d3" data-lang="en">{{EN_BODY}}</article>
-    <article class="rise d3 zh" lang="zh" data-lang="zh">{{ZH_BODY}}</article>
-    <section class="refs">
-      <h2><span data-lang="en">References</span><span data-lang="zh">参考文献</span> ({{REF_COUNT}})</h2>
-      <ol>{{REFS}}</ol>
-    </section>
     <div class="end">
-      <a class="btn solid" href="../../"><span data-lang="en">EvalVitals home</span><span data-lang="zh">返回 EvalVitals</span></a>
-      <a class="btn ghost" href="../../benchmark/"><span data-lang="en">Read the benchmark report</span><span data-lang="zh">阅读 Benchmark 报告（英文）</span></a>
+      <a class="btn solid" href="../../">EvalVitals home</a>
+      <a class="btn ghost" href="../../benchmark/">Read the benchmark report</a>
     </div>
   </div>
 </div>
@@ -149,17 +133,8 @@
 <script>
 (function () {
   const body = document.body;
-  const params = new URLSearchParams(location.search);
-  let lang = params.get('lang') === 'zh' ? 'zh' : 'en';
-  try { if (!params.get('lang')) lang = localStorage.getItem('ev-essay-lang') || lang; } catch (e) {}
-  function set(l) {
-    lang = l; body.classList.remove('en', 'zh'); body.classList.add(l);
-    document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
-    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
-    try { localStorage.setItem('ev-essay-lang', l); } catch (e) {}
-    spy();
-  }
-  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => set(b.dataset.set)));
+  const lang = 'en';
+  body.classList.add('en');
 
   const bar = document.getElementById('progress');
   function spy() {
@@ -174,6 +149,6 @@
   }
   addEventListener('scroll', spy, { passive: true });
   addEventListener('resize', spy, { passive: true });
-  set(lang);
+  spy();
 })();
 </script>

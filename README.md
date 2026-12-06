@@ -6,8 +6,9 @@ The EvalVitals landing page. Live at
 ## Layout
 
     index.html                          the landing page (edit this)
-    content/understanding-bottleneck.md the essay: Chinese, then English, then references
-    content/essay-template.html         page shell for the essay (EN / 中文 toggle)
+    content/understanding-bottleneck.md the essay in English, as published on X
+    content/understanding-bottleneck.zh.md an earlier Chinese draft (not published)
+    content/essay-template.html         page shell for the essay
     benchmark/report.html               English benchmark report, copied from
                                         evalwatch-mvp/benchmarks/glassbox/results/
                                         GlassBox_technical_report_EN.html
