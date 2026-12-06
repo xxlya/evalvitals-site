@@ -5,14 +5,22 @@ The EvalVitals landing page. Live at
 
 ## Layout
 
-    index.html      the page (edit this)
-    build.py        wraps index.html into a standalone document -> docs/
-    export_pdf.py   renders the served page to PDF
-    docs/           generated; GitHub Pages serves from here
+    index.html                          the landing page (edit this)
+    content/understanding-bottleneck.md the essay: Chinese, then English, then references
+    content/essay-template.html         page shell for the essay (EN / 中文 toggle)
+    benchmark/report.html               English benchmark report, copied from
+                                        evalwatch-mvp/benchmarks/glassbox/results/
+                                        GlassBox_technical_report_EN.html
+    assets/                             logo, favicon, EvalRadar console demo
+    build.py                            builds everything into docs/
+    export_pdf.py                       renders the served page to PDF
+    docs/                               generated; GitHub Pages serves from here
 
-`index.html` is authored as a fragment — no `<!doctype>`, `<head>` or `<body>`,
-because it doubles as a Claude Artifact, where those are supplied by the
-renderer. `build.py` fills them in for static hosting.
+`index.html` and `benchmark/report.html` are authored as fragments — no
+`<!doctype>`, `<head>` or `<body>`, because they double as Claude Artifacts,
+where those are supplied by the renderer. `build.py` fills them in for static
+hosting. To refresh the benchmark report, copy the latest English HTML over
+`benchmark/report.html` and rebuild.
 
 ## Working on it
 

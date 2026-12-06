@@ -3,17 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EvalVitals — Diagnose why a model fails. Verify the fix worked.</title>
-<meta name="description" content="EvalVitals diagnoses why an open-weight model fails, then verifies the repair against the unmodified baseline.">
-<meta property="og:title" content="EvalVitals — Diagnose why a model fails. Verify the fix worked.">
-<meta property="og:description" content="EvalVitals diagnoses why an open-weight model fails, then verifies the repair against the unmodified baseline.">
+<title>EvalVitals — Understand your AI. Make it better and safer.</title>
+<meta name="description" content="EvalVitals builds instruments that read what happens inside AI models, so teams can see why a model fails, prove what fixes it, and carry every verified fix into the next model.">
+<meta property="og:title" content="EvalVitals — Understand your AI. Make it better and safer.">
+<meta property="og:description" content="EvalVitals builds instruments that read what happens inside AI models, so teams can see why a model fails, prove what fixes it, and carry every verified fix into the next model.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="assets/evalvitals-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   * { margin: 0; padding: 0; }
-  img, svg { display: block; max-width: 100%; }
+  img, svg, video, canvas { display: block; max-width: 100%; }
   button, input, select, textarea { font: inherit; color: inherit; }
   ul, ol { list-style: none; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -23,1117 +27,1241 @@
 <body>
 <style>
   :root {
-    --paper:      #F2F4F4;
-    --panel:      #FBFCFC;
-    --ink:        #0E1416;
-    --ink-2:      #33454A;
-    --muted:      #5C6A6E;
-    --hairline:   #D6DBDB;
-    --accent:     #0B6E6E;
-    --accent-dim: #0B6E6E1A;
-    --confirmed:  #1F7A3D;
-    --refuted:    #B03A2E;
-    --pending:    #8A5E0B;
+    color-scheme: light;
+    --paper:     #FBFBF8;
+    --paper-2:   #F4F3EE;
+    --panel:     #FFFFFF;
+    --ink:       #0B0F19;
+    --ink-2:     #384152;
+    --muted:     #6B7280;
+    --hairline:  #E7E5DF;
+    --hair-soft: rgba(11, 15, 25, 0.07);
+    --accent:    #1D4ED8;
+    --accent-2:  #3B82F6;
+    --accent-3:  #93C5FD;
+    --accent-dim: rgba(29, 78, 216, 0.07);
+    --flag:      #D97706;
 
-    --display: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --serif:   ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --mono:    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans:  "Inter", ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono:  "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-    --rail: 9rem;
-    --measure: 34rem;
-
-    /* Translucent chrome floats above content instead of sitting behind a
-       hard rule. Bigger surfaces read as thicker: more blur, deeper shadow. */
-    --veil: rgba(242, 244, 244, 0.72);
-    --hairline-soft: rgba(14, 20, 22, 0.08);
-    --lift:
-      0 0 0 0.5px rgba(14, 20, 22, 0.04),
-      0 1px 2px rgba(14, 20, 22, 0.05),
-      0 10px 28px -12px rgba(14, 20, 22, 0.16);
-    /* Decelerating curve — motion arrives rather than stopping dead. */
-    --ease: cubic-bezier(0.32, 0.72, 0, 1);
-    --dur-fast: 110ms;
-    --dur: 460ms;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper:      #0A0E0F;
-      --panel:      #121A1B;
-      --ink:        #E9EFEF;
-      --ink-2:      #B4C3C5;
-      --muted:      #7E9094;
-      --hairline:   #223033;
-      --accent:     #4FB3B3;
-      --accent-dim: #4FB3B31F;
-      --confirmed:  #4FBE73;
-      --refuted:    #E0725F;
-      --pending:    #D2A03A;
-      --veil: rgba(10, 14, 15, 0.72);
-      --hairline-soft: rgba(255, 255, 255, 0.07);
-      --lift: 0 0 0 0.5px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.4), 0 10px 28px -12px rgba(0,0,0,0.65);
-    }
-  }
-  :root[data-theme="dark"] {
-    --paper:#0A0E0F; --panel:#121A1B; --ink:#E9EFEF; --ink-2:#B4C3C5;
-    --muted:#7E9094; --hairline:#223033; --accent:#4FB3B3; --accent-dim:#4FB3B31F;
-    --confirmed:#4FBE73; --refuted:#E0725F; --pending:#D2A03A;
-    --veil: rgba(10,14,15,0.72); --hairline-soft: rgba(255,255,255,0.07);
-    --lift: 0 0 0 0.5px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.4), 0 10px 28px -12px rgba(0,0,0,0.65);
-  }
-  :root[data-theme="light"] {
-    --paper:#F2F4F4; --panel:#FBFCFC; --ink:#0E1416; --ink-2:#33454A;
-    --muted:#5C6A6E; --hairline:#D6DBDB; --accent:#0B6E6E; --accent-dim:#0B6E6E1A;
-    --confirmed:#1F7A3D; --refuted:#B03A2E; --pending:#8A5E0B;
-    --veil: rgba(242,244,244,0.72); --hairline-soft: rgba(14,20,22,0.08);
-    --lift: 0 0 0 0.5px rgba(14,20,22,0.04), 0 1px 2px rgba(14,20,22,0.05), 0 10px 28px -12px rgba(14,20,22,0.16);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+    --lift: 0 1px 2px rgba(11, 15, 25, 0.04), 0 12px 32px -16px rgba(11, 15, 25, 0.18);
+    --lift-hi: 0 1px 2px rgba(11, 15, 25, 0.05), 0 30px 60px -28px rgba(29, 78, 216, 0.35);
+    --wrap: 74rem;
   }
 
   body {
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--display);
-    /* rem, not px — so the page scales with the reader's text-size setting
-       instead of overriding it. */
+    font-family: var(--sans);
     font-size: 1.0625rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    font-optical-sizing: auto;
-    font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
-  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+  html { overflow-x: clip; }
+  ::selection { background: rgba(29, 78, 216, 0.16); }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 1.5rem; }
+  @media (max-width: 560px) { .wrap { padding: 0 1rem; } }
 
-  /* Chrome as a floating layer: content scrolls beneath it, and the boundary
-     is a soft edge rather than a 1px rule. */
-  .topbar {
-    position: sticky; top: 0; z-index: 20;
-    background: var(--veil);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 1px solid transparent;
-    transition: border-color var(--dur) var(--ease);
+  .eyebrow {
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent);
+    display: inline-flex; align-items: center; gap: 0.6rem;
   }
-  .topbar.scrolled { border-bottom-color: var(--hairline-soft); }
-  .topbar::after {
-    content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 1.5rem;
-    background: linear-gradient(var(--veil), transparent);
-    pointer-events: none; opacity: 0;
-    transition: opacity var(--dur) var(--ease);
-  }
-  .topbar.scrolled::after { opacity: 1; }
-
-  /* One orchestrated arrival per section — transform + opacity only, so it
-     stays on the compositor. */
-  .reveal {
-    opacity: 0; transform: translateY(14px);
-    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
-    will-change: opacity, transform;
-  }
-  .reveal.in { opacity: 1; transform: none; will-change: auto; }
-
-  /* Measurement rail: mono scale markings at the left edge, content beside. */
-  .row {
-    display: grid;
-    grid-template-columns: var(--rail) minmax(0, 1fr);
-    gap: 2.5rem;
-    border-top: 1px solid var(--hairline);
-    padding: 4.5rem 0;
-  }
-  .row:first-of-type { border-top: 0; }
-  .tick {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-    padding-top: 0.55rem;
-    position: relative;
-  }
-  .tick::before {
-    content: "";
-    position: absolute; left: -1.5rem; top: 0.95rem;
-    width: 0.75rem; height: 1px; background: var(--accent);
-  }
-  @media (max-width: 780px) {
-    .row { grid-template-columns: 1fr; gap: 1rem; padding: 3rem 0; }
-    .tick { padding-top: 0; }
-    .tick::before { display: none; }
-  }
-
-  /* ---- masthead ---- */
-  .masthead {
-    display: flex; align-items: baseline; justify-content: space-between;
-    gap: 1rem; flex-wrap: wrap;
-    padding: 1.1rem 0;
-  }
-  /* Vibrancy: text over a translucent surface needs more weight and a touch
-     more tracking than the same text over solid ground. */
-  .topbar .navlinks a { font-weight: 560; letter-spacing: 0.07em; }
-  .mark {
-    font-family: var(--mono);
-    font-size: 0.9rem; font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-  .mark span { color: var(--accent); }
-  .navlinks { display: flex; gap: 1.5rem; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; }
-  a { color: var(--ink); text-decoration-color: var(--hairline); text-underline-offset: 0.25em; }
-  a:hover { color: var(--accent); text-decoration-color: currentColor; }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-
-  /* ---- hero ---- */
-  h1 {
-    font-size: clamp(2.4rem, 6.2vw, 4.3rem);
-    line-height: 1.02;
-    letter-spacing: -0.032em;
-    font-weight: 640;
-    text-wrap: balance;
-    margin-bottom: 1.5rem;
-  }
-  .lede {
-    font-family: var(--serif);
-    font-size: clamp(1.1rem, 2vw, 1.32rem);
-    line-height: 1.5;
-    color: var(--ink-2);
-    max-width: var(--measure);
-  }
-  .lede b { color: var(--ink); font-weight: 620; }
-  .hero-row { padding-top: 3rem; }
-
+  .eyebrow::before { content: ""; width: 1.4rem; height: 1px; background: currentColor; opacity: 0.6; }
   h2 {
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
-    line-height: 1.12;
-    letter-spacing: -0.021em;
-    font-weight: 620;
-    text-wrap: balance;
-    margin-bottom: 1rem;
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.025em;
+    font-variation-settings: "opsz" 144; text-wrap: balance;
   }
-  h3 { font-size: 1.02rem; font-weight: 620; letter-spacing: -0.008em; margin-bottom: 0.35rem; }
-  p { max-width: var(--measure); }
-  /* min-width:0 — flex items default to min-width:auto, which lets a wide
-     <pre> or table push the whole page sideways instead of scrolling itself. */
-  .stack { display: flex; flex-direction: column; gap: 1.15rem; min-width: 0; }
-  .stack > * { min-width: 0; }
+  h2 em { font-style: italic; color: var(--accent); }
+  .sec { padding: clamp(5rem, 11vw, 9rem) 0; position: relative; }
+  .sec-head { display: grid; gap: 1.2rem; max-width: 46rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .sec-head p { color: var(--ink-2); font-size: 1.08rem; max-width: 38rem; }
 
-  .thesis {
-    font-family: var(--serif);
-    font-size: 1.22rem;
-    line-height: 1.5;
-    border-left: 2px solid var(--accent);
-    padding-left: 1.15rem;
-    color: var(--ink);
-    max-width: var(--measure);
+  /* ---------- chrome ---------- */
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 40;
+    transition: background-color .5s var(--ease), box-shadow .5s var(--ease), transform .5s var(--ease);
   }
-
-  /* ---- calibration ladder ---- */
-  .ladder { display: flex; flex-direction: column; border-top: 1px solid var(--hairline); }
-  .rung {
-    display: grid;
-    grid-template-columns: 3.1rem 1.5rem minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0 1rem;
-    padding: 0.95rem 0;
-    border-bottom: 1px solid var(--hairline);
+  .nav.scrolled {
+    background: rgba(251, 251, 248, 0.78);
+    backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow: 0 1px 0 var(--hair-soft);
   }
-  .rung .lvl {
-    font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
-    letter-spacing: 0.04em; color: var(--ink); padding-top: 0.1rem;
-  }
-  /* Filled tick = built. Hollow tick = the stop point. */
-  .gauge { position: relative; height: 100%; min-height: 1.5rem; justify-self: center; }
-  .gauge::after {
-    content: ""; position: absolute; left: 50%; top: 0.42rem;
-    width: 9px; height: 9px; margin-left: -4.5px;
-    border-radius: 50%; border: 1.5px solid var(--accent); background: var(--accent);
-  }
-  .rung.stop .gauge::after { background: transparent; border-style: dashed; }
-  .gauge::before {
-    content: ""; position: absolute; left: 50%; top: 0.95rem; bottom: -0.95rem;
-    width: 1px; margin-left: -0.5px; background: var(--hairline);
-  }
-  .rung:last-child .gauge::before { display: none; }
-  .rung .what { font-size: 0.95rem; line-height: 1.45; color: var(--ink-2); }
-  .rung .what b { color: var(--ink); font-weight: 600; }
-  .state {
-    font-family: var(--mono); font-size: 0.63rem; letter-spacing: 0.1em;
-    text-transform: uppercase; white-space: nowrap; padding-top: 0.28rem;
-  }
-  .state.built { color: var(--confirmed); }
-  .state.gap   { color: var(--pending); }
-  @media (max-width: 620px) {
-    .rung { grid-template-columns: 2.6rem 1.1rem minmax(0,1fr); }
-    .state { grid-column: 3; padding-top: 0.4rem; }
-  }
-
-  /* ---- evidence ---- */
-  /* ---- diagrams ---- */
-  figure { display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
-  .diagram { width: 100%; height: auto; overflow: visible; }
-  .diagram .box { fill: var(--panel); stroke: var(--hairline); }
-  .diagram .box-key { fill: var(--accent-dim); stroke: var(--accent); }
-  .diagram .box-out { fill: none; stroke: var(--confirmed); stroke-dasharray: 3 3; }
-  .diagram .lbl {
-    font-family: var(--mono); font-size: 13px; font-weight: 600;
-    fill: var(--ink); letter-spacing: 0.01em;
-  }
-  .diagram .sub { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
-  .diagram .edge { stroke: var(--muted); fill: none; stroke-width: 1.2; }
-  .diagram .edge-back { stroke: var(--refuted); fill: none; stroke-width: 1.2; stroke-dasharray: 4 3; }
-  .diagram .edge-note {
-    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .diagram .note-back { fill: var(--refuted); }
-  .diagram .note-ok { fill: var(--confirmed); }
-  figcaption { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); line-height: 1.55; max-width: var(--measure); }
-
-  /* ---- scenarios ---- */
-  .scen { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
-  .scen > div {
-    background: var(--panel); border: 1px solid var(--hairline);
-    border-radius: 3px; padding: 1rem 1.1rem; min-width: 0;
-    display: flex; flex-direction: column; gap: 0.4rem;
-  }
-  .scen .who {
-    font-family: var(--mono); font-size: 0.63rem; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--accent);
-  }
-  .scen h4 { font-size: 0.97rem; font-weight: 620; letter-spacing: -0.008em; }
-  .scen p { font-size: 0.9rem; line-height: 1.45; color: var(--ink-2); margin: 0; max-width: none; }
-
-  /* ---- commercial timeline ---- */
-  .phases { display: flex; flex-direction: column; border-top: 1px solid var(--hairline); }
-  .phases > div {
-    display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto;
-    gap: 0.3rem 1.1rem; align-items: baseline;
-    padding: 0.9rem 0; border-bottom: 1px solid var(--hairline);
-  }
-  .phases .when {
-    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--accent);
-  }
-  .phases .what { font-size: 0.94rem; line-height: 1.45; color: var(--ink-2); }
-  .phases .what b { color: var(--ink); font-weight: 620; }
-  .phases .gate {
-    font-family: var(--mono); font-size: 0.63rem; letter-spacing: 0.08em;
-    color: var(--muted); white-space: nowrap;
-  }
-  @media (max-width: 640px) {
-    .phases > div { grid-template-columns: 1fr; }
-    .phases .gate { grid-row: 1; }
-  }
-
-  /* ---- team ---- */
-  .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.4rem; }
-  .team > div { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; }
-  .team canvas {
-    width: 84px; height: 84px;
-    border: 1px solid var(--hairline);
-    border-radius: 4px;
-    background: var(--panel);
-    image-rendering: pixelated;
-  }
-  .team .nm { font-size: 1rem; font-weight: 640; letter-spacing: -0.01em; }
-  .team .rl {
-    font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.1em;
-    text-transform: uppercase; color: var(--accent);
-  }
-  .team .bio { font-size: 0.89rem; line-height: 1.5; color: var(--ink-2); max-width: none; }
-
-  /* ---- papers ---- */
-  .papers { display: flex; flex-direction: column; border-top: 1px solid var(--hairline); }
-  .papers > div {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline; gap: 0.35rem 1.25rem;
-    padding: 0.85rem 0; border-bottom: 1px solid var(--hairline);
-  }
-  .papers .t { font-size: 0.96rem; line-height: 1.45; color: var(--ink); }
-  .papers .t em { color: var(--ink-2); font-style: italic; }
-  .papers .v {
-    font-family: var(--mono); font-size: 0.63rem; letter-spacing: 0.1em;
-    text-transform: uppercase; color: var(--accent); white-space: nowrap;
-  }
-  .papers .v.pre { color: var(--muted); }
-  @media (max-width: 620px) {
-    .papers > div { grid-template-columns: 1fr; }
-    .papers .v { grid-row: 1; }
-  }
-
-  /* ---- inputs / outputs ---- */
-  .io { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.9rem; }
-  .io > div {
-    background: var(--panel); border: 1px solid var(--hairline);
-    border-radius: 3px; padding: 1rem 1.1rem;
-    display: flex; flex-direction: column; gap: 0.55rem; min-width: 0;
-  }
-  .io .k {
-    font-family: var(--mono); font-size: 0.63rem; letter-spacing: 0.13em;
-    text-transform: uppercase; color: var(--accent);
-  }
-  .io ul { list-style: none; display: flex; flex-direction: column; gap: 0.38rem; }
-  .io li { font-size: 0.9rem; line-height: 1.45; color: var(--ink-2); padding-left: 0.95rem; position: relative; }
-  .io li::before { content: "·"; position: absolute; left: 0.1rem; color: var(--accent); font-weight: 700; }
-  .io li b { color: var(--ink); font-weight: 600; }
-  .io code {
-    font-family: var(--mono); font-size: 0.8rem;
-    color: var(--ink); background: var(--accent-dim);
-    padding: 0.05rem 0.28rem; border-radius: 2px;
-  }
-
-  /* ---- highlight box ---- */
-  .hl {
-    background: var(--accent-dim);
-    border: 1px solid var(--accent);
-    border-radius: 3px;
-    padding: 1.1rem 1.25rem;
-    display: flex; flex-direction: column; gap: 0.5rem;
-  }
-  .hl .eyebrow {
-    font-family: var(--mono); font-size: 0.63rem; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--accent);
-  }
-  .hl p { margin: 0; font-size: 1.02rem; line-height: 1.5; max-width: none; }
-  .hl b { font-weight: 640; }
-
-  /* ---- comparison ---- */
-  .cmp-wrap { overflow-x: auto; min-width: 0; }
-  table.cmp { border-collapse: collapse; width: 100%; min-width: 50rem; font-size: 0.86rem; }
-  table.cmp th, table.cmp td {
-    text-align: left; padding: 0.85rem 0.9rem; vertical-align: top;
-    border-bottom: 1px solid var(--hairline); line-height: 1.5;
-    color: var(--ink-2);
-  }
-  table.cmp thead th {
-    font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--muted); font-weight: 600;
-    border-bottom: 1px solid var(--ink-2);
-  }
-  /* Fixed proportions — otherwise the longest cell decides the layout and the
-     verdict column gets squeezed to a two-word ribbon. */
-  table.cmp th:nth-child(1) { width: 17%; }
-  table.cmp th:nth-child(2) { width: 26%; }
-  table.cmp th:nth-child(3) { width: 29%; }
-  table.cmp th:nth-child(4) { width: 28%; }
-  table.cmp td:first-child { color: var(--ink); font-weight: 560; white-space: nowrap; }
-  table.cmp tr.us td { background: var(--accent-dim); }
-  table.cmp tr.us td:first-child { color: var(--accent); font-weight: 660; }
-  /* Each row names the thing its conclusion rests on. The tokens are parallel
-     nouns rather than grades, so the contrast comes from what they name —
-     colour only marks the one that is measurable. */
-  table.cmp .basis b {
-    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.09em;
-    text-transform: uppercase; font-weight: 700;
-  }
-  table.cmp .basis.weak b   { color: var(--muted); }
-  table.cmp .basis.strong b { color: var(--confirmed); }
-
-  /* ---- ledger ---- */
-  .ledger { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .ledger span {
-    font-family: var(--mono); font-size: 0.7rem;
-    border: 1px solid var(--hairline); border-radius: 3px;
-    padding: 0.24rem 0.5rem; color: var(--ink-2); background: var(--panel);
-  }
-
-  /* ---- terminal ---- */
-  .term {
-    background: #0A1112;
-    border: 1px solid var(--hairline);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  :root[data-theme="light"] .term, :root:not([data-theme]) .term { border-color: #16211F; }
-  .term-bar {
-    display: flex; align-items: center; gap: 0.55rem;
-    padding: 0.55rem 0.8rem;
-    background: #101A1B; border-bottom: 1px solid #1D2B2C;
-  }
-  .term-dot { width: 9px; height: 9px; border-radius: 50%; background: #2E4042; }
-  .term-title {
-    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em;
-    text-transform: uppercase; color: #6C8386; margin-left: 0.35rem;
-  }
-  .term-replay {
-    margin-left: auto; font-family: var(--mono); font-size: 0.63rem;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    background: none; border: 1px solid #2E4042; color: #8FA7AA;
-    padding: 0.2rem 0.55rem; border-radius: 3px; cursor: pointer;
-  }
-  .term-replay:hover { border-color: var(--accent); color: var(--accent); }
-  .term-replay:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .term-body {
-    margin: 0; padding: 1rem 1.1rem;
-    font-family: var(--mono); font-size: 0.76rem; line-height: 1.75;
-    color: #C7D6D7; overflow-x: auto; min-height: 27rem;
-    white-space: pre; tab-size: 2;
-  }
-  .term-body .l { display: block; }
-  .term-body .l.pending { visibility: hidden; }
-  .c-dim  { color: #6C8386; }
-  .c-cmd  { color: #E9F2F2; font-weight: 600; }
-  .c-key  { color: #4FB3B3; }
-  .c-ok   { color: #5FC97F; }
-  .c-no   { color: #E0725F; }
-  .c-warn { color: #D9AC4A; }
-  /* Projected output is tinted and italic so it can never be mistaken for
-     something the software actually produced. */
-  .c-proj { color: #9A8CC4; font-style: italic; }
-  .caret {
-    display: inline-block; width: 7px; height: 1em;
-    background: var(--accent); vertical-align: -0.15em;
-    animation: blink 1s steps(2, start) infinite;
-  }
-  @keyframes blink { to { visibility: hidden; } }
-  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
-
-  /* ---- cta ---- */
-  .cta { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.5rem; }
+  .nav.hide { transform: translateY(-100%); }
+  .nav-in { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 4.2rem; }
+  .brand { display: inline-flex; align-items: center; color: var(--ink); }
+  .brand svg { height: 22px; width: auto; }
+  .links { display: flex; align-items: center; gap: 0.3rem; font-size: 0.88rem; font-weight: 500; }
+  .links a { text-decoration: none; color: var(--ink-2); padding: 0.45rem 0.75rem; border-radius: 999px; transition: color .3s, background-color .3s; }
+  .links a:hover { color: var(--ink); background: rgba(11, 15, 25, 0.045); }
+  .links a.on { color: var(--accent); }
+  .links .tag-link { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
   .btn {
-    font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.04em;
-    padding: 0.62rem 1.05rem; border-radius: 3px;
-    border: 1px solid var(--accent); text-decoration: none;
-    transition: background-color var(--dur-fast) var(--ease),
-                color var(--dur-fast) var(--ease),
-                transform var(--dur-fast) var(--ease),
-                box-shadow var(--dur-fast) var(--ease);
+    position: relative; display: inline-flex; align-items: center; gap: 0.55rem;
+    font-size: 0.9rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+    padding: 0.8rem 1.25rem; border-radius: 999px; border: 0; cursor: pointer;
+    transition: transform .45s var(--ease), box-shadow .45s var(--ease), background-color .3s, color .3s, border-color .3s;
+    will-change: transform;
   }
-  .btn.solid { background: var(--accent); color: var(--paper); }
-  .btn.solid:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); box-shadow: var(--lift); }
-  .btn.ghost { color: var(--accent); }
-  .btn.ghost:hover { background: var(--accent-dim); color: var(--accent); }
-  /* Feedback on pointer-DOWN, not on release — waiting for the click to
-     complete is what makes an interface read as laggy. */
-  .btn:active { transform: scale(0.975); }
-  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .btn.solid { background: var(--ink); color: #fff; }
+  .btn.solid:hover { box-shadow: 0 14px 30px -12px rgba(11, 15, 25, 0.5); }
+  .btn.solid .arr { transition: transform .45s var(--ease); }
+  .btn.solid:hover .arr { transform: translateX(3px); }
+  .btn.ghost { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+  .btn.sm { padding: 0.55rem 1rem; font-size: 0.82rem; }
+  .btn:active { transform: scale(0.97); }
+  @media (max-width: 860px) { .links a:not(.keep) { display: none; } }
 
-  .io > div, .hl { transition: box-shadow var(--dur) var(--ease); }
-  .io > div:hover { box-shadow: var(--lift); }
-
-  footer {
-    border-top: 1px solid var(--hairline);
-    padding: 2rem 0 3.5rem;
-    font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
-    display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  /* ---------- hero ---------- */
+  .hero { position: relative; overflow-x: clip; padding: 8.5rem 0 4rem; min-height: min(100svh, 62rem); display: flex; align-items: center; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(rgba(11, 15, 25, 0.07) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 45%, #000 20%, transparent 75%);
+            mask-image: radial-gradient(ellipse 70% 60% at 70% 45%, #000 20%, transparent 75%);
   }
-  /* Reduced motion means gentler feedback, not absent feedback: the movement
-     goes, the colour response stays. */
+  .aura {
+    position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(70px);
+    opacity: 0.55; animation: drift 18s var(--ease-io) infinite alternate;
+  }
+  .aura.a { width: 34rem; height: 34rem; right: -6rem; top: 4rem; background: radial-gradient(circle, rgba(147, 197, 253, 0.55), transparent 65%); }
+  .aura.b { width: 24rem; height: 24rem; right: 22rem; top: 22rem; background: radial-gradient(circle, rgba(29, 78, 216, 0.16), transparent 65%); animation-duration: 23s; }
+  @keyframes drift { to { transform: translate3d(-3rem, 2rem, 0) scale(1.08); } }
+
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; width: 100%; }
+  @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } .hero { padding-top: 7rem; } }
+
+
+  h1 {
+    font-family: var(--serif); font-weight: 350;
+    font-size: clamp(2.5rem, 5.9vw, 5.3rem); line-height: 1; letter-spacing: -0.035em;
+    font-variation-settings: "opsz" 144; margin: 1.6rem 0 1.6rem;
+  }
+  h1 .ln { display: block; white-space: nowrap; }
+  h1 .w { display: inline-block; opacity: 0; transform: translateY(0.45em) rotate(2deg); filter: blur(10px);
+    animation: word 1.15s var(--ease) forwards; animation-delay: calc(0.15s + var(--i) * 0.075s); }
+  @keyframes word { to { opacity: 1; transform: none; filter: blur(0); } }
+  h1 em {
+    font-style: italic; font-weight: 380;
+    background: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 30%, #6366F1 50%, var(--accent-2) 70%, var(--accent) 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: word 1.15s var(--ease) forwards, sheen 9s linear 1.6s infinite;
+    padding-right: 0.06em;
+  }
+  @keyframes sheen { to { background-position: -220% 0; } }
+  .lede { font-size: clamp(1.08rem, 1.5vw, 1.24rem); line-height: 1.6; color: var(--ink-2); max-width: 34rem; }
+  .fade-up { opacity: 0; transform: translateY(16px); animation: word 1s var(--ease) forwards; animation-delay: var(--d, .9s); }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.2rem; }
+  .copy {
+    font-family: var(--mono); font-size: 0.82rem; font-weight: 500; background: var(--panel); color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--hairline); padding: 0.8rem 1.1rem;
+  }
+  .copy .pr { color: var(--accent); }
+  .copy .ok { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--ink); color: #fff;
+    opacity: 0; transform: scale(.94); transition: opacity .3s var(--ease), transform .3s var(--ease); font-family: var(--sans); font-weight: 600; }
+  .copy.done .ok { opacity: 1; transform: none; }
+
+  .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: 3.2rem; max-width: 36rem; }
+  .pillars div { border-top: 1px solid var(--hairline); padding-top: 0.9rem; position: relative; }
+  .pillars div::before { content: ""; position: absolute; top: -1px; left: 0; height: 1px; width: 0; background: var(--accent);
+    animation: grow 1.4s var(--ease) forwards; animation-delay: calc(1.3s + var(--i) * .15s); }
+  @keyframes grow { to { width: 100%; } }
+  .pillars b { display: block; font-size: 0.95rem; font-weight: 650; margin-bottom: 0.2rem; }
+  .pillars span { display: block; font-size: 0.84rem; line-height: 1.5; color: var(--muted); }
+  @media (max-width: 560px) { .pillars { grid-template-columns: 1fr; gap: 1rem; } }
+
+  .viz { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 40rem; justify-self: end; opacity: 0; animation: word 1.6s var(--ease) .35s forwards; }
+  .viz canvas { width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+  .viz .hud { position: absolute; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+  .viz .hud.tl { top: 4%; left: 4%; }
+  .viz .hud.bc { bottom: 1.5%; left: 50%; transform: translateX(-50%); display: flex; gap: .9rem; white-space: nowrap; }
+  .viz .lg { display: inline-block; width: 16px; height: 0; border-top: 1.5px solid; vertical-align: middle; margin: -2px .4rem 0 0; }
+  .viz .lg.fwd { border-color: #1D4ED8; }
+  .viz .lg.skip { border-top-style: dashed; border-color: #6366F1; }
+  .viz .lg.loop { border-top-style: dashed; border-color: #0D9488; }
+  @media (max-width: 480px) { .viz .hud.tl { display: none; } }
+  .viz .hud i { font-style: normal; color: var(--accent); }
+  .chip {
+    position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+    font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; color: var(--ink);
+    padding: 0.38rem 0.6rem 0.38rem 0.5rem; border-radius: 8px; background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.35), 0 10px 24px -12px rgba(11, 15, 25, 0.35);
+    display: flex; align-items: center; gap: 0.45rem;
+    opacity: 0; filter: blur(4px); transform: translate(-50%, calc(-100% - 14px)) scale(.96);
+    transition: opacity .5s var(--ease), filter .5s var(--ease), transform .5s var(--ease);
+  }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--flag); box-shadow: 0 0 0 3px rgba(217, 119, 6, .18); }
+  .chip.on { opacity: 1; filter: none; transform: translate(-50%, calc(-100% - 18px)); }
+  @media (max-width: 960px) { .viz { justify-self: center; max-width: 30rem; margin-top: 1rem; } }
+
+  .scroll-cue { position: absolute; left: 50%; bottom: 1.6rem; transform: translateX(-50%); width: 1px; height: 3rem; background: var(--hairline); overflow: hidden; }
+  .scroll-cue::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--accent); animation: cue 2.2s var(--ease-io) infinite; }
+  @keyframes cue { to { top: 100%; } }
+  @media (max-height: 760px), (max-width: 960px) { .scroll-cue { display: none; } }
+
+  /* ---------- thesis ---------- */
+  .thesis { padding-top: clamp(4rem, 8vw, 7rem); }
+  .statement {
+    font-family: var(--serif); font-weight: 350; font-variation-settings: "opsz" 144;
+    font-size: clamp(1.7rem, 3.6vw, 3rem); line-height: 1.18; letter-spacing: -0.02em; max-width: 58rem; margin-top: 1.6rem;
+  }
+  .statement .sw { color: rgba(11, 15, 25, 0.16); transition: color .5s var(--ease); }
+  .statement .sw.lit { color: var(--ink); }
+  .statement .sw.key.lit { color: var(--accent); font-style: italic; }
+  .triad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 3rem); margin-top: clamp(3rem, 6vw, 5rem); }
+  .triad > div { border-top: 1px solid var(--ink); padding-top: 1.2rem; }
+  .triad .n { font-family: var(--mono); font-size: 0.7rem; color: var(--accent); letter-spacing: .1em; }
+  .triad h3 { font-size: 1.08rem; font-weight: 650; letter-spacing: -0.01em; margin: 0.6rem 0 0.5rem; }
+  .triad p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.6; }
+  .textlink { display: inline-block; margin-top: 2.5rem; font-weight: 600; font-size: .95rem; text-decoration: none; color: var(--accent); }
+  .textlink span { display: inline-block; margin-left: .35rem; transition: transform .45s var(--ease); }
+  .textlink:hover span { transform: translateX(4px); }
+  @media (max-width: 860px) { .triad { grid-template-columns: 1fr; } }
+
+  /* ---------- platform loop (scroll-driven) ---------- */
+  .platform { background: var(--paper-2); border-block: 1px solid var(--hairline); }
+  .loop-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); }
+  .loop-stick { position: sticky; top: 0; height: 100vh; padding-top: 4rem; display: grid; place-items: center; }
+  .loop-svg { width: min(100%, 32rem); overflow: visible; }
+  .loop-svg .track { fill: none; stroke: var(--hairline); stroke-width: 1.5; }
+  .loop-svg .prog { fill: none; stroke: url(#loopGrad); stroke-width: 2.5; stroke-linecap: round; }
+  .loop-svg .tick { stroke: rgba(11, 15, 25, 0.18); stroke-width: 1; }
+  .loop-svg .node circle.bg { fill: var(--panel); stroke: var(--hairline); stroke-width: 1.5; transition: stroke .6s var(--ease), r .6s var(--ease); }
+  .loop-svg .node circle.core { fill: var(--hairline); transition: fill .6s var(--ease); }
+  .loop-svg .node.on circle.bg { stroke: var(--accent); }
+  .loop-svg .node.on circle.core { fill: var(--accent); }
+  .loop-svg .node .halo { fill: none; stroke: var(--accent); opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .loop-svg .node.on .halo { animation: halo 2.4s var(--ease) infinite; }
+  @keyframes halo { 0% { opacity: .55; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.9); } }
+  .loop-svg .nlabel { font-family: var(--sans); font-size: 15px; font-weight: 650; fill: var(--muted); transition: fill .6s var(--ease); }
+  .loop-svg .nsub { font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; fill: var(--muted); text-transform: uppercase; }
+  .loop-svg .node.on .nlabel { fill: var(--ink); }
+  .loop-svg .center1 { font-family: var(--serif); font-size: 30px; font-style: italic; fill: var(--ink); }
+  .loop-svg .center2 { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; fill: var(--muted); text-transform: uppercase; }
+  .loop-svg .orb { fill: var(--accent); filter: drop-shadow(0 0 6px rgba(29, 78, 216, .6)); }
+
+  .steps { padding: 30vh 0 20vh; display: grid; gap: 32vh; }
+  .step { opacity: .28; transform: translateY(12px); transition: opacity .7s var(--ease), transform .7s var(--ease); max-width: 32rem; }
+  .step.on { opacity: 1; transform: none; }
+  .step .k { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .step h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3.4vw, 2.8rem); letter-spacing: -.02em; line-height: 1.05; margin: .7rem 0 .4rem; font-variation-settings: "opsz" 144; }
+  .step .what { font-size: 1.12rem; font-weight: 600; color: var(--ink); margin-bottom: .9rem; }
+  .step p { color: var(--ink-2); line-height: 1.65; }
+  .step ul { margin-top: 1.2rem; display: grid; gap: .55rem; }
+  .step li { position: relative; padding-left: 1.4rem; font-size: .95rem; color: var(--ink-2); }
+  .step li::before { content: ""; position: absolute; left: 0; top: .62em; width: .7rem; height: 1px; background: var(--accent); }
+  .step .row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
+  .badge { font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; padding: .35rem .6rem; border-radius: 999px; background: var(--accent-dim); color: var(--accent); align-self: center; }
+  @media (max-width: 960px) {
+    .loop-grid { grid-template-columns: 1fr; }
+    .loop-stick { position: sticky; top: 3.6rem; height: auto; padding: 1rem 0; z-index: 2;
+      background: linear-gradient(var(--paper-2) 80%, transparent); }
+    .loop-svg { width: min(62vw, 15rem); }
+    .loop-svg .nlabel { font-size: 30px; }
+    .loop-svg .center1 { font-size: 46px; }
+    .loop-svg .center2 { display: none; }
+    .steps { padding: 2rem 0 4rem; gap: 6rem; }
+  }
+
+  /* ---------- console frame ---------- */
+  .console { padding-top: clamp(5rem, 10vw, 8rem); }
+  .frame-wrap { perspective: 1600px; margin-top: 1rem; }
+  .frame {
+    --t: 1;
+    border-radius: 16px; overflow: hidden; background: #0B0F19;
+    box-shadow: 0 0 0 1px rgba(11, 15, 25, .08), 0 50px 100px -40px rgba(11, 15, 25, .45), 0 30px 60px -30px rgba(29, 78, 216, .35);
+    transform: rotateX(calc(var(--t) * 22deg)) translateY(calc(var(--t) * -2rem)) scale(calc(1 - var(--t) * .08));
+    transform-origin: 50% 0%; will-change: transform;
+  }
+  .frame-bar { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem; background: #111827; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+  .frame-bar i { width: 10px; height: 10px; border-radius: 50%; background: #374151; }
+  .frame-bar span { margin: 0 auto; font-family: var(--mono); font-size: .72rem; color: #9CA3AF; padding: .25rem .9rem; border-radius: 6px; background: rgba(255, 255, 255, .05); }
+  .frame img { width: 100%; height: auto; }
+  .console-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 3rem; }
+  .console-notes b { display: block; font-weight: 650; margin-bottom: .3rem; }
+  .console-notes span { color: var(--ink-2); font-size: .95rem; }
+  @media (max-width: 760px) { .console-notes { grid-template-columns: 1fr; gap: 1.2rem; } }
+
+  /* ---------- scenarios ---------- */
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .card {
+    --mx: 50%; --my: 50%;
+    position: relative; overflow: hidden; border-radius: 18px; background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--hairline); padding: 1.6rem 1.5rem 1.7rem;
+    display: flex; flex-direction: column; gap: .7rem;
+    transition: transform .6s var(--ease), box-shadow .6s var(--ease);
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s var(--ease);
+    background: radial-gradient(22rem circle at var(--mx) var(--my), rgba(59, 130, 246, .12), transparent 45%);
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .25), var(--lift-hi); }
+  .card:hover::before { opacity: 1; }
+  .card .ico { width: 2.6rem; height: 2.6rem; border-radius: 12px; background: var(--accent-dim); display: grid; place-items: center; color: var(--accent); margin-bottom: 1.4rem; }
+  .card .ico svg { width: 1.3rem; height: 1.3rem; }
+  .card .who { font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .card h3 { font-size: 1.12rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
+  .card p { font-size: .92rem; color: var(--ink-2); line-height: 1.55; }
+  @media (max-width: 1060px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } .card { min-height: 0; } }
+
+  /* ---------- research ---------- */
+  .research { background: var(--paper-2); border-block: 1px solid var(--hairline); }
+  .feature {
+    position: relative; overflow: hidden; border-radius: 22px; padding: clamp(1.8rem, 4vw, 3rem);
+    background: linear-gradient(135deg, #0B1B4D 0%, #1D4ED8 70%, #3B82F6 100%); color: #fff; margin-bottom: 2.5rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; align-items: end;
+  }
+  .feature::after {
+    content: ""; position: absolute; inset: -50%; pointer-events: none;
+    background: conic-gradient(from 0deg at 50% 50%, transparent 0 70%, rgba(255, 255, 255, .14) 80%, transparent 90%);
+    animation: spin 14s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .feature > * { position: relative; z-index: 1; }
+  .feature .k { font-family: var(--mono); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-3); }
+  .feature h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.12; letter-spacing: -.02em; margin: .9rem 0 .6rem; max-width: 30ch; font-variation-settings: "opsz" 144; }
+  .feature p { color: rgba(255, 255, 255, .78); max-width: 40rem; }
+  .feature .star { font-family: var(--serif); font-size: 4rem; line-height: 1; color: rgba(255, 255, 255, .9); }
+  @media (max-width: 700px) { .feature { grid-template-columns: 1fr; } .feature .star { display: none; } }
+
+  .papers { border-top: 1px solid var(--ink); }
+  .paper {
+    display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: .4rem 1.5rem; align-items: baseline;
+    padding: 1.15rem 0; border-bottom: 1px solid var(--hairline); text-decoration: none; position: relative;
+  }
+  .paper::before { content: ""; position: absolute; inset: 0 -1rem; border-radius: 12px; background: var(--panel); opacity: 0; transform: scaleY(.85); transition: opacity .4s var(--ease), transform .4s var(--ease); z-index: 0; }
+  a.paper:hover::before { opacity: 1; transform: none; }
+  .paper > * { position: relative; z-index: 1; }
+  .paper .area { font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .paper .t { font-size: 1.02rem; line-height: 1.45; }
+  .paper .t b { font-weight: 650; }
+  .paper .v { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); white-space: nowrap; display: inline-flex; gap: .5rem; align-items: center; }
+  .paper .v .go { transition: transform .4s var(--ease); }
+  a.paper:hover .v .go { transform: translate(3px, -3px); }
+  @media (max-width: 700px) { .paper { grid-template-columns: 1fr; } .paper .v { justify-self: start; } }
+
+  /* ---------- writing ---------- */
+  .writes { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 1.2rem; }
+  .write {
+    --mx: 50%; --my: 50%;
+    position: relative; border-radius: 22px; overflow: hidden; background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--hairline); text-decoration: none; display: flex; flex-direction: column;
+    transition: transform .7s var(--ease), box-shadow .7s var(--ease);
+  }
+  .write:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 1px rgba(29, 78, 216, .22), var(--lift-hi); }
+  .write .art { position: relative; height: 13.5rem; overflow: hidden; background: var(--paper-2); border-bottom: 1px solid var(--hairline); }
+  .write .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .write .body { padding: 1.5rem 1.5rem 1.7rem; display: flex; flex-direction: column; gap: .7rem; flex: 1; }
+  .write .tag { align-self: flex-start; font-family: var(--mono); font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: .38rem .65rem; border-radius: 999px; background: var(--accent-dim); color: var(--accent); }
+  .write h3 { font-family: var(--serif); font-weight: 450; font-size: 1.5rem; line-height: 1.15; letter-spacing: -.015em; font-variation-settings: "opsz" 72; }
+  .write p { color: var(--ink-2); font-size: .93rem; line-height: 1.6; }
+  .write .meta { margin-top: auto; padding-top: .8rem; display: flex; justify-content: space-between; align-items: center; font-size: .8rem; color: var(--muted); }
+  .write .meta .go { width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; transition: transform .6s var(--ease), background-color .3s; }
+  .write:hover .meta .go { transform: rotate(-45deg); background: var(--accent); }
+  .write.big h3 { font-size: 1.85rem; }
+  @media (max-width: 1060px) { .writes { grid-template-columns: 1fr 1fr; } .write.big { grid-column: 1 / -1; } }
+  @media (max-width: 680px) { .writes { grid-template-columns: 1fr; } }
+
+  /* art animations */
+  .art .ring { fill: none; stroke: var(--accent); transform-origin: 50% 50%; transform-box: view-box; }
+  .art .sweep { transform-origin: 300px 110px; animation: spin 7s linear infinite; }
+  .art .cell { fill: var(--accent); opacity: .08; animation: cell 4.8s var(--ease-io) infinite; animation-delay: var(--dl); }
+  @keyframes cell { 0%, 100% { opacity: .08; } 40% { opacity: .75; } 60% { opacity: .2; } }
+  .art .trace { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 520; stroke-dashoffset: 520; animation: trace 5s var(--ease-io) infinite; }
+  .art .trace.b { stroke: var(--muted); opacity: .5; animation-delay: .6s; }
+  @keyframes trace { 0% { stroke-dashoffset: 520; } 55%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -520; } }
+  .art .tick-mark { stroke: var(--flag); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .8; }
+
+  /* ---------- team ---------- */
+  .team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .person { border-radius: 22px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--hairline); padding: 1.7rem; display: flex; flex-direction: column; gap: .9rem; }
+  .person canvas { width: 72px; height: 72px; border-radius: 16px; background: var(--paper-2); image-rendering: pixelated; box-shadow: inset 0 0 0 1px var(--hairline); }
+  .person .nm { font-size: 1.2rem; font-weight: 650; letter-spacing: -.01em; }
+  .person .nm a { text-decoration: none; }
+  .person .nm a:hover { color: var(--accent); }
+  .person .rl { font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-top: .2rem; }
+  .person p { color: var(--ink-2); font-size: .93rem; line-height: 1.6; }
+  @media (max-width: 900px) { .team { grid-template-columns: 1fr; } }
+
+  /* ---------- closing ---------- */
+  .closing { text-align: center; padding: clamp(6rem, 12vw, 10rem) 0; position: relative; overflow: hidden; }
+  .closing h2 { font-size: clamp(2.6rem, 6.5vw, 5.4rem); max-width: 16ch; margin: 1.4rem auto 0; }
+  .closing .cta { justify-content: center; }
+  .closing .rings { position: absolute; left: 50%; top: 50%; width: 70rem; height: 70rem; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; }
+  .closing .rings circle { fill: none; stroke: rgba(29, 78, 216, .1); }
+  .closing .rings .r { transform-origin: 50% 50%; transform-box: view-box; animation: breathe 8s var(--ease-io) infinite alternate; }
+  @keyframes breathe { from { transform: scale(.94); opacity: .6; } to { transform: scale(1.04); opacity: 1; } }
+
+  footer { border-top: 1px solid var(--hairline); padding: 3rem 0 3.5rem; font-size: .86rem; color: var(--muted); }
+  .foot { display: grid; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .foot .brand svg { height: 24px; }
+  .foot p { margin-top: 1rem; max-width: 22rem; }
+  .foot h4 { font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); font-weight: 600; margin-bottom: .9rem; }
+  .foot ul { display: grid; gap: .5rem; }
+  .foot a { text-decoration: none; color: var(--ink-2); }
+  .foot a:hover { color: var(--accent); }
+  .legal { align-items: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: .8rem; }
+  .support { display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--muted); font-family: var(--mono); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+  .support img { height: 26px; width: auto; transition: transform .5s var(--ease); }
+  .support:hover img { transform: translateY(-2px); }
+  @media (max-width: 760px) { .foot { grid-template-columns: 1fr 1fr; } .foot > div:first-child { grid-column: 1 / -1; } }
+
+  /* ---------- reveal ---------- */
+  .rv { opacity: 0; transform: translateY(28px); filter: blur(6px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease), filter 1.1s var(--ease); transition-delay: calc(var(--s, 0) * 90ms); }
+  .rv.in { opacity: 1; transform: none; filter: none; }
+
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; animation: none !important; }
-    .reveal { opacity: 1 !important; transform: none !important; }
-    .btn:active { transform: none; }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .topbar {
-      background: var(--paper);
-      backdrop-filter: none; -webkit-backdrop-filter: none;
-      border-bottom-color: var(--hairline);
-    }
-    .topbar::after { display: none; }
-  }
-  @media (prefers-contrast: more) {
-    .io > div, .hl, .term, table.cmp td { border-color: var(--ink) !important; }
-    .io .k, figcaption, .tick { color: var(--ink-2) !important; }
-    a { text-decoration-color: currentColor; }
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; }
+    .rv, .fade-up, h1 .w, .viz { opacity: 1 !important; transform: none !important; filter: none !important; }
+    .frame { transform: none !important; }
+    .statement .sw { color: var(--ink); }
   }
 </style>
 
-<div class="topbar" id="topbar">
-  <header class="wrap masthead">
-    <div class="mark">Eval<span>Vitals</span></div>
-    <nav class="navlinks">
-      <a href="https://github.com/evalvitals/evalvitals">GitHub</a>
-      <a href="https://evalvitals.github.io/evalvitals/">Docs</a>
-      <a href="https://pypi.org/project/evalvitals/">PyPI</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ev-logo" viewBox="0 0 297.4 61">
+      <path fill="#1D4ED8" fill-rule="evenodd" d="M17.0 61.0C14.6 60.7 11.6 59.8 9.4 58.6C3.1 55.0 -0.8 47.7 0.2 41.5C0.6 39.3 0.9 38.6 3.2 34.7C3.7 33.9 4.6 32.4 5.3 31.2C5.9 30.2 6.7 28.8 7.0 28.2C9.1 24.8 9.8 23.5 12.5 18.8C15.5 13.8 15.8 13.3 16.6 12.1C21.4 5.8 28.5 1.5 36.5 0.3C38.8 -0.1 44.6 -0.1 46.5 0.3C52.3 1.5 56.6 4.6 60.7 10.6C61.3 11.4 62.1 12.6 62.5 13.1C63.6 14.7 66.9 19.5 67.2 20.0C67.6 20.7 67.6 21.9 67.3 22.6C66.3 24.7 63.0 27.2 60.2 28.0C59.0 28.3 56.8 28.3 55.7 27.9C53.9 27.2 53.2 26.5 51.1 23.5C48.0 18.9 46.7 17.5 44.1 16.0C38.5 12.7 29.4 13.0 21.6 16.7C12.8 21.0 9.0 27.5 10.6 35.3C12.2 43.2 18.9 51.1 26.7 54.5C33.2 57.3 39.2 57.6 45.9 55.4C47.8 54.7 48.0 54.7 48.0 55.3C48.0 55.6 47.9 55.6 45.9 56.5C40.3 59.1 37.1 60.1 31.9 60.9C30.7 61.1 18.6 61.2 17.0 61.0ZM68.2 53.3C66.1 52.8 63.9 51.4 62.8 49.7C62.6 49.4 61.9 48.4 61.3 47.4C59.6 44.8 58.9 44.2 57.4 43.5C55.7 42.8 56.8 42.9 42.4 42.8C27.9 42.7 28.8 42.8 26.8 42.1C24.3 41.3 22.1 39.6 20.6 37.4C19.5 35.7 19.1 34.7 19.2 33.7C19.4 32.2 20.3 31.2 22.3 30.5C23.2 30.2 48.0 30.2 49.1 30.5C51.3 31.0 52.8 32.2 54.3 34.8C57.1 39.2 57.9 40.3 58.6 40.9C60.3 42.2 61.8 42.4 63.3 41.7C64.7 41.0 65.5 40.1 66.6 38.0C67.4 36.7 69.9 32.3 75.0 24.0C77.1 20.4 79.1 16.9 79.6 16.2C81.3 13.1 83.0 11.4 85.7 10.1C88.2 8.8 88.3 8.8 95.0 8.7C98.2 8.7 100.9 8.7 101.0 8.7C101.7 8.9 101.9 9.8 101.5 10.4C101.3 10.6 100.5 12.0 99.6 13.5C98.7 15.0 96.8 18.1 95.4 20.4C94.1 22.6 92.7 24.8 92.5 25.3C92.2 25.8 91.7 26.5 91.4 27.0C90.2 29.0 83.6 40.0 78.8 48.2C77.5 50.4 75.1 52.3 72.5 53.1C71.6 53.3 69.1 53.5 68.2 53.3Z"/>
+      <path fill="currentColor" fill-rule="evenodd" d="M116.2 43.9C110.6 43.2 106.7 39.6 105.5 34.0C105.3 33.2 105.3 30.0 105.5 29.2C106.3 25.2 108.7 22.0 112.1 20.5C115.7 18.7 120.0 18.9 123.2 20.9C125.7 22.5 127.3 24.8 128.1 27.8C128.5 29.4 128.7 32.7 128.3 33.2L128.2 33.4L119.7 33.4C112.4 33.4 111.2 33.4 111.1 33.5C111.1 33.8 111.4 34.9 111.7 35.5C113.4 38.9 117.8 40.2 121.4 38.4C121.8 38.2 122.5 37.8 123.0 37.4C123.4 37.0 123.9 36.7 124.0 36.7C124.3 36.7 127.0 39.6 127.0 40.0C127.0 40.5 124.7 42.2 123.0 42.9C121.1 43.7 118.2 44.2 116.2 43.9ZM160.1 43.9C155.6 43.2 153.0 40.2 153.2 36.1C153.4 33.7 154.3 32.0 156.1 30.8C158.5 29.2 161.1 28.8 166.5 29.1C168.9 29.3 168.8 29.3 168.8 28.4C168.8 26.0 167.5 24.5 165.0 24.1C162.7 23.7 160.4 24.2 158.1 25.6C157.2 26.2 157.1 26.2 156.9 26.1C156.7 25.9 155.0 23.1 154.8 22.6C154.7 22.3 155.1 22.0 156.2 21.3C159.3 19.6 162.9 19.0 166.5 19.4C170.5 19.9 173.3 22.2 174.1 25.8C174.3 26.6 174.3 26.8 174.4 34.9C174.4 42.7 174.4 43.3 174.2 43.4C174.1 43.5 173.4 43.5 171.7 43.5C168.8 43.5 169.0 43.6 169.0 42.0C169.0 41.4 169.0 40.9 168.9 40.8C168.8 40.8 168.4 41.2 167.9 41.6C166.8 42.6 165.6 43.3 164.1 43.7C163.3 43.9 160.8 44.1 160.1 43.9ZM232.6 43.9C229.8 43.5 228.0 42.1 227.0 39.6C226.5 38.2 226.5 38.0 226.5 30.9C226.5 25.1 226.5 24.3 226.3 24.2C226.2 24.1 225.8 24.1 224.7 24.1C223.7 24.2 223.2 24.1 223.1 24.1C222.8 23.9 222.8 20.0 223.0 19.9C223.1 19.8 223.9 19.8 224.7 19.8C226.2 19.8 226.3 19.8 226.4 19.6C226.5 19.5 226.5 18.4 226.5 16.8C226.5 14.6 226.5 14.2 226.7 14.1C226.9 13.8 231.7 13.8 231.9 14.0C231.9 14.1 232.0 15.4 232.0 16.9L232.1 19.8L235.1 19.8C237.9 19.8 238.2 19.8 238.3 20.0C238.4 20.3 238.4 23.7 238.3 23.9C238.2 24.1 237.8 24.1 235.1 24.2L232.1 24.2L232.0 30.4C232.0 37.3 232.0 37.1 232.6 38.0C233.1 38.7 233.7 39.0 235.0 38.9C236.1 38.9 236.2 38.9 237.0 38.6C238.1 38.2 238.1 38.2 238.4 39.3C238.4 39.7 238.6 40.5 238.8 41.1C239.1 42.4 239.1 42.4 238.0 42.9C236.3 43.7 234.2 44.1 232.6 43.9ZM248.5 43.9C245.8 43.5 243.5 42.0 242.5 39.9C241.1 36.9 241.6 33.5 243.8 31.4C246.0 29.4 249.4 28.7 255.4 29.1C257.0 29.2 257.2 29.2 257.3 29.1C257.5 28.7 257.3 27.0 256.9 26.2C255.4 23.4 250.4 23.2 246.3 25.8C245.5 26.3 245.5 26.3 244.8 25.1C243.8 23.5 243.4 22.6 243.4 22.4C243.6 21.9 245.9 20.7 247.8 20.1C249.7 19.5 250.6 19.3 253.1 19.4C255.2 19.4 255.3 19.4 256.4 19.7C259.7 20.5 261.6 22.4 262.6 25.4L262.8 26.2L262.9 34.7C262.9 41.1 262.9 43.3 262.8 43.4C262.6 43.6 258.0 43.6 257.7 43.4C257.6 43.2 257.5 43.1 257.5 42.1C257.5 41.4 257.5 40.9 257.5 40.8C257.4 40.8 257.0 41.2 256.5 41.6C255.5 42.6 254.2 43.3 252.7 43.7C251.7 43.9 249.5 44.1 248.5 43.9ZM285.8 43.9C283.3 43.5 281.1 42.6 279.3 41.2C278.8 40.9 278.4 40.5 278.3 40.4C278.2 40.0 280.5 36.5 280.8 36.5C280.9 36.5 281.3 36.7 281.7 37.1C283.7 38.5 286.0 39.3 288.4 39.3C290.7 39.4 292.0 38.5 292.0 37.0C292.0 35.5 291.1 34.8 287.8 33.9C283.6 32.7 281.9 32.0 280.6 30.6C278.6 28.4 278.6 24.7 280.5 22.3C283.0 19.2 289.0 18.3 293.9 20.4C295.5 21.0 296.9 21.9 296.9 22.3C296.9 22.4 296.7 22.8 296.4 23.2C296.2 23.6 295.7 24.4 295.4 24.9C294.8 25.9 294.7 26.0 294.3 25.7C292.0 24.4 290.2 23.8 288.2 23.9C286.6 24.0 286.0 24.2 285.4 24.8C284.4 25.8 284.5 27.0 285.7 27.8C286.3 28.2 287.3 28.5 289.6 29.2C293.2 30.3 294.6 30.9 295.7 32.0C296.9 33.2 297.4 34.3 297.5 36.3C297.6 40.0 295.6 42.6 291.5 43.6C290.1 44.0 287.3 44.1 285.8 43.9ZM138.2 43.3C138.1 43.2 137.8 42.6 137.6 42.0C137.3 41.3 136.7 39.7 136.2 38.4C135.7 37.1 135.0 35.4 134.7 34.5C134.4 33.6 133.8 32.2 133.4 31.2C133.0 30.3 132.4 28.7 132.0 27.7C131.6 26.7 130.8 24.6 130.2 23.1C129.0 20.1 129.0 20.0 129.3 19.9C129.5 19.8 134.7 19.8 134.7 19.9C134.8 20.0 135.5 21.8 137.0 26.0C137.3 26.8 137.8 28.1 138.1 28.8C138.3 29.4 138.7 30.4 138.9 31.0C139.1 31.6 139.4 32.4 139.6 32.9C139.8 33.3 140.1 34.3 140.4 35.1C140.7 35.8 140.9 36.5 141.0 36.5C141.1 36.7 141.3 36.4 142.2 33.8C142.7 32.4 143.5 30.3 143.9 29.1C144.3 27.9 145.0 26.2 145.3 25.4C145.6 24.5 146.2 23.0 146.6 22.0C147.5 19.5 147.0 19.8 150.1 19.8C153.1 19.8 152.9 19.8 152.7 20.6C152.4 21.3 151.4 24.1 150.7 25.8C150.4 26.7 150.0 27.7 149.8 28.2C149.6 28.7 149.3 29.4 149.1 29.9C149.0 30.3 148.3 31.8 147.8 33.3C146.7 36.0 145.2 39.9 144.3 42.0C143.7 43.7 144.0 43.5 141.0 43.5C138.6 43.5 138.3 43.5 138.2 43.3ZM179.0 43.4C178.8 43.2 178.8 10.8 179.0 10.6C179.2 10.4 183.8 10.3 184.1 10.5L184.3 10.6L184.3 26.9C184.3 39.5 184.3 43.3 184.2 43.4C184.0 43.6 179.2 43.5 179.0 43.4ZM196.7 43.3C196.6 43.2 196.3 42.7 196.1 42.1C195.9 41.5 195.2 39.8 194.7 38.4C193.6 35.6 193.1 34.3 191.6 30.6C191.2 29.4 190.6 27.9 190.3 27.2C189.7 25.8 187.8 21.0 187.6 20.5C187.3 19.8 187.3 19.8 190.2 19.8C193.1 19.8 193.1 19.8 193.3 20.4C193.3 20.5 193.9 22.0 194.5 23.8C196.1 28.0 197.4 31.2 198.2 33.3C199.2 36.1 199.4 36.5 199.5 36.6C199.5 36.6 199.7 36.3 199.9 35.8C201.1 32.5 202.9 27.5 205.5 20.9C205.7 20.4 205.9 20.0 206.0 19.9C206.1 19.8 206.8 19.8 208.7 19.8C210.6 19.8 211.3 19.8 211.4 19.9C211.5 20.1 211.1 21.1 210.2 23.3C209.7 24.6 203.1 41.0 202.7 42.2C202.5 42.8 202.2 43.3 202.1 43.4C201.9 43.6 196.9 43.6 196.7 43.3ZM214.0 43.3C213.7 43.0 213.7 20.1 214.0 19.9C214.3 19.6 219.1 19.6 219.3 19.9C219.5 20.3 219.4 43.2 219.2 43.3C219.0 43.6 214.2 43.6 214.0 43.3ZM268.5 43.3C268.3 43.1 268.2 10.9 268.4 10.6C268.6 10.5 268.7 10.5 271.1 10.5C273.3 10.5 273.7 10.5 273.8 10.6C274.0 10.8 273.9 43.2 273.8 43.4C273.6 43.6 268.7 43.5 268.5 43.3ZM165.1 39.2C167.1 38.6 168.4 37.3 168.7 35.7C168.8 35.1 168.8 33.4 168.7 33.2C168.7 32.9 162.6 32.9 161.6 33.2C159.7 33.6 158.8 34.6 158.8 36.2C158.7 37.9 159.7 38.9 161.5 39.4C162.4 39.5 164.2 39.5 165.1 39.2ZM253.4 39.3C254.9 38.9 256.1 38.1 256.8 37.1C257.2 36.4 257.4 35.6 257.4 34.2L257.4 33.1L254.2 33.0C250.6 33.0 250.0 33.1 248.9 33.6C247.1 34.5 246.7 36.5 247.9 38.1C248.9 39.3 251.3 39.8 253.4 39.3ZM123.1 29.1C123.2 28.2 122.4 26.5 121.5 25.5C118.9 23.0 114.2 23.5 112.1 26.5C111.5 27.4 111.0 29.0 111.1 29.3C111.2 29.4 113.1 29.4 117.1 29.4L123.1 29.4L123.1 29.1ZM215.6 16.6C213.4 15.8 212.8 13.0 214.4 11.4C215.9 9.9 218.4 10.3 219.4 12.2C220.0 13.3 219.7 14.9 218.9 15.7C218.0 16.6 216.6 16.9 215.6 16.6Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="EvalVitals home"><svg viewBox="0 0 297.4 61" role="img" aria-label="EvalVitals"><use href="#ev-logo"/></svg></a>
+    <nav class="links" aria-label="Primary">
+      <a href="#platform">Platform</a>
+      <a href="#research">Research</a>
+      <a href="#writing">Writing</a>
+      <a class="tag-link" href="./benchmark/">Benchmark</a>
+      <a href="#team">Team</a>
+      <a class="btn solid sm keep mag" href="https://console.evalvitals.com" style="margin-left:.5rem">Console <span class="arr">→</span></a>
     </nav>
-  </header>
-</div>
+  </div>
+</header>
 
-<div class="wrap">
+<main id="top">
 
-  <section class="row hero-row">
-    <div class="tick">00 / thesis</div>
-    <div class="stack">
-      <h1>A self-improving loop that repairs open models automatically — and verifies every fix.</h1>
-      <p class="lede">
-        Your eval says the model failed. It won't say why, or whether your fix
-        worked. A score is a temperature reading; what you actually need is
-        <b>model health</b> — where the model is failing, what mechanism drives
-        it, how deep a repair has to cut, and whether it held. EvalVitals probes
-        the model, finds the structure behind its failures, proposes a
-        mechanism, tests it on cases the analysis never saw, then builds a
-        repair and validates it against the unmodified baseline. A repair that
-        fails escalates to a more invasive class of fix and tries again — so
-        each pass either improves the model's health against a measured
-        baseline, or returns an honest account of why it couldn't.
-      </p>
-      <div class="cta">
-        <a class="btn solid" href="https://github.com/evalvitals/evalvitals">Read a real run</a>
-        <a class="btn ghost" href="https://evalvitals.github.io/evalvitals/">Documentation</a>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="aura a"></div><div class="aura b"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <h1 aria-label="Understand your AI. Make it better and safer.">
+          <span class="ln"><span class="w" style="--i:0">Understand</span> <span class="w" style="--i:1">your</span> <span class="w" style="--i:2">AI.</span></span>
+          <span class="ln"><span class="w" style="--i:3">Make</span> <span class="w" style="--i:4">it</span> <em class="w" style="--i:5">better&nbsp;&amp;&nbsp;safer.</em></span>
+        </h1>
+        <p class="lede fade-up" style="--d:.75s">
+          EvalVitals builds the instruments that read what happens inside a model, so you can
+          see a failure coming, prove what causes it, and carry every verified fix into the
+          next model. Across hosted APIs and open weights, without your data leaving your servers.
+        </p>
+        <div class="cta fade-up" style="--d:.9s">
+          <a class="btn solid mag" href="https://console.evalvitals.com">Open the console <span class="arr">→</span></a>
+          <button class="btn copy mag" type="button" id="copy" aria-label="Copy pip install evalrx"><span><span class="pr">$</span> pip install evalrx</span><span class="ok" aria-hidden="true">Copied</span></button>
+        </div>
+        <div class="pillars fade-up" style="--d:1.05s">
+          <div style="--i:0"><b>Monitor</b><span>Live signals from outputs and internals.</span></div>
+          <div style="--i:1"><b>Secure</b><span>Unsafe intent caught before the answer ships.</span></div>
+          <div style="--i:2"><b>Improve</b><span>Every diagnosed failure becomes a verified fix.</span></div>
+        </div>
+      </div>
+
+      <div class="viz" id="viz">
+        <canvas id="field" aria-label="Animated cross-section of a neural network with forward, residual and recurrent loop connections. A scanning lens reads internal activations and flags unusual ones." role="img"></canvas>
+        <div class="hud tl">Model internals · <i>live</i></div>
+        <div class="hud bc legend"><span><b class="lg fwd"></b>forward</span><span><b class="lg skip"></b>residual</span><span><b class="lg loop"></b>loop</span></div>
+        <div class="chip" id="chip">refusal direction</div>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ THESIS ============ -->
+  <section class="sec thesis" id="why">
+    <div class="wrap">
+      <div class="eyebrow rv">Why understanding</div>
+      <p class="statement" id="statement">AI is starting to improve AI. A score can tell you that something changed. Only *understanding* tells you what changed, why it changed, and whether the next model deserves your trust.</p>
+      <div class="triad">
+        <div class="rv" style="--s:0"><div class="n">01</div><h3>Scores stop at symptoms</h3><p>Benchmarks and logs report that a model failed, not why. Patch the symptom and the failure moves somewhere you are not looking.</p></div>
+        <div class="rv" style="--s:1"><div class="n">02</div><h3>Optimisation finds the gaps</h3><p>Under pressure, models learn to pass the test instead of the task. Watching outputs alone shows only what the model chooses to show.</p></div>
+        <div class="rv" style="--s:2"><div class="n">03</div><h3>Instruments over intuition</h3><p>Medicine earned trust by measuring inside the body. We build the same for models: probes that read internal state, and causal tests that check a diagnosis before anyone acts on it.</p></div>
+      </div>
+      <a class="textlink rv" href="./blog/understanding-bottleneck/">Read the essay: understanding is the scarcest capability <span>→</span></a>
+    </div>
+  </section>
+
+  <!-- ============ PLATFORM ============ -->
+  <section class="platform" id="platform">
+    <div class="wrap">
+      <div class="sec-head rv" style="padding-top:clamp(5rem,10vw,8rem);margin-bottom:0">
+        <div class="eyebrow">The platform</div>
+        <h2>One loop from live signal to <em>better model.</em></h2>
+        <p>Three products share one record of what went wrong, why, and what fixed it. Each turn of the loop leaves the next model easier to trust.</p>
+      </div>
+      <div class="loop-grid" id="loop">
+        <div class="loop-stick">
+          <svg class="loop-svg" viewBox="-40 -40 480 480" role="img" aria-labelledby="loopT">
+            <title id="loopT">The EvalVitals loop: EvalRadar monitors, EvalRx diagnoses and repairs, EvalNext carries fixes into the next model.</title>
+            <defs>
+              <linearGradient id="loopGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#60A5FA"/>
+              </linearGradient>
+            </defs>
+            <g id="ticks"></g>
+            <circle class="track" cx="200" cy="200" r="170"/>
+            <circle class="prog" id="loopProg" cx="200" cy="200" r="170" transform="rotate(-90 200 200)"/>
+            <circle class="orb" id="orb" r="5" cx="200" cy="30"/>
+            <text class="center2" x="200" y="178" text-anchor="middle">Model n → Model n+1</text>
+            <text class="center1" id="loopCenter" x="200" y="218" text-anchor="middle">Monitor</text>
+            <g class="node" data-n="0" transform="translate(200 30)">
+              <circle class="halo" r="20"/><circle class="bg" r="20"/><circle class="core" r="6"/>
+              <text class="nlabel" y="-34" text-anchor="middle">EvalRadar</text>
+            </g>
+            <g class="node" data-n="1" transform="translate(347.2 285)">
+              <circle class="halo" r="20"/><circle class="bg" r="20"/><circle class="core" r="6"/>
+              <text class="nlabel" x="0" y="48" text-anchor="middle">EvalRx</text>
+            </g>
+            <g class="node" data-n="2" transform="translate(52.8 285)">
+              <circle class="halo" r="20"/><circle class="bg" r="20"/><circle class="core" r="6"/>
+              <text class="nlabel" x="0" y="48" text-anchor="middle">EvalNext</text>
+            </g>
+          </svg>
+        </div>
+        <div class="steps">
+          <article class="step" data-step="0">
+            <div class="k">01 · Monitor &amp; secure</div>
+            <h3>EvalRadar</h3>
+            <div class="what">Live risk signals from inside the model.</div>
+            <p>EvalRadar reads outputs and model internals as traffic flows, and raises a flag on risky intent before the first token is sent. It runs beside your model, so prompts and replies stay on your infrastructure.</p>
+            <ul>
+              <li>Hosted APIs and self-hosted weights, connected in minutes</li>
+              <li>Zero-upload: raw data never leaves your servers</li>
+              <li>Probes for safety, privacy and reliability failures</li>
+            </ul>
+            <div class="row"><a class="btn solid sm mag" href="https://console.evalvitals.com">Open console <span class="arr">→</span></a></div>
+          </article>
+          <article class="step" data-step="1">
+            <div class="k">02 · Diagnose &amp; repair</div>
+            <h3>EvalRx</h3>
+            <div class="what">From a failure to a fix you can audit.</div>
+            <p>EvalRx probes the model, proposes mechanisms for a failure, and keeps only those that hold on cases the analysis never saw. It then builds a repair and gates it against the unmodified baseline, so a fix ships only when nothing else regresses.</p>
+            <ul>
+              <li>Causal diagnosis, not correlation</li>
+              <li>Repairs from prompts up to weights, chosen by mechanism</li>
+              <li>Open source, for closed APIs and open weights</li>
+            </ul>
+            <div class="row">
+              <a class="btn solid sm mag" href="https://github.com/evalvitals/evalrx">GitHub <span class="arr">→</span></a>
+              <a class="btn ghost sm" href="https://evalvitals.github.io/evalrx/">Docs</a>
+            </div>
+          </article>
+          <article class="step" data-step="2">
+            <div class="k">03 · Compound</div>
+            <h3>EvalNext</h3>
+            <div class="what">Verified fixes become better models.</div>
+            <p>Each repair, and the reason it worked, becomes training signal for the next model instead of a lesson someone has to learn again. Understanding compounds the way capability does.</p>
+            <ul>
+              <li>A memory of verified fixes, without raw customer data</li>
+              <li>Fixes that carry over when you switch models</li>
+              <li>Diagnosis that feeds directly into training</li>
+            </ul>
+            <div class="row"><span class="badge">In development</span></div>
+          </article>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="row">
-    <div class="tick">01 / loop</div>
-    <div class="stack">
-      <h2>How one pass works</h2>
-      <p>
-        Five stages, and no hand-off between them. The agent writes and runs its
-        own analysis code, selects the statistical tools, proposes the
-        hypotheses, generates the repair candidates and works out which tier a
-        given mechanism needs. Two stages can send the loop backwards — a
-        refuted hypothesis returns to probing, and a repair that fails to beat
-        the baseline escalates a rung instead of shipping.
-      </p>
-      <p>
-        You supply the question and the ceiling. Everything between is
-        unattended.
-      </p>
-      <figure>
-        <svg class="diagram" viewBox="0 0 980 232" role="img" aria-labelledby="loopTitle loopDesc">
-          <title id="loopTitle">The EvalVitals investigation loop</title>
-          <desc id="loopDesc">Probe, Explore, Diagnose, and Held-out verify run in sequence. A refuted hypothesis returns to Probe. A supported one reaches Repair, which either produces a validated fix or escalates one tier and retries.</desc>
-
-          <defs>
-            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/>
-            </marker>
-            <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--refuted)"/>
-            </marker>
-          </defs>
-
-          <g>
-            <rect class="box" x="0"   y="40" width="144" height="58" rx="3"/>
-            <text class="lbl" x="72"  y="66" text-anchor="middle">Probe</text>
-            <text class="sub" x="72"  y="83" text-anchor="middle">surface failures</text>
-
-            <rect class="box" x="166" y="40" width="144" height="58" rx="3"/>
-            <text class="lbl" x="238" y="66" text-anchor="middle">Explore</text>
-            <text class="sub" x="238" y="83" text-anchor="middle">find structure</text>
-
-            <rect class="box" x="332" y="40" width="144" height="58" rx="3"/>
-            <text class="lbl" x="404" y="66" text-anchor="middle">Diagnose</text>
-            <text class="sub" x="404" y="83" text-anchor="middle">propose mechanism</text>
-
-            <rect class="box-key" x="498" y="40" width="144" height="58" rx="3"/>
-            <text class="lbl" x="570" y="66" text-anchor="middle">Verify</text>
-            <text class="sub" x="570" y="83" text-anchor="middle">on held-out cases</text>
-
-            <rect class="box-key" x="664" y="40" width="144" height="58" rx="3"/>
-            <text class="lbl" x="736" y="66" text-anchor="middle">Repair</text>
-            <text class="sub" x="736" y="83" text-anchor="middle">vs. baseline</text>
-
-            <rect class="box-out" x="830" y="40" width="144" height="58" rx="3"/>
-            <text class="lbl" x="902" y="66" text-anchor="middle">Validated fix</text>
-            <text class="sub" x="902" y="83" text-anchor="middle">or inconclusive</text>
-          </g>
-
-          <g>
-            <line class="edge" x1="146" y1="69" x2="162" y2="69" marker-end="url(#ah)"/>
-            <line class="edge" x1="312" y1="69" x2="328" y2="69" marker-end="url(#ah)"/>
-            <line class="edge" x1="478" y1="69" x2="494" y2="69" marker-end="url(#ah)"/>
-            <line class="edge" x1="644" y1="69" x2="660" y2="69" marker-end="url(#ah)"/>
-            <line class="edge" x1="810" y1="69" x2="826" y2="69" marker-end="url(#ah)"/>
-            <text class="edge-note note-ok" x="652" y="30" text-anchor="middle">supported</text>
-            <text class="edge-note note-ok" x="818" y="30" text-anchor="middle">beats baseline</text>
-          </g>
-
-          <g>
-            <path class="edge-back" d="M 570 100 L 570 160 L 72 160 L 72 102" marker-end="url(#ahb)"/>
-            <text class="edge-note note-back" x="321" y="153" text-anchor="middle">refuted — probe again</text>
-          </g>
-
-          <g>
-            <path class="edge-back" d="M 700 100 L 700 200 L 772 200 L 772 102" marker-end="url(#ahb)"/>
-            <text class="edge-note note-back" x="736" y="222" text-anchor="middle">fails — escalate one tier</text>
-          </g>
-        </svg>
-        <figcaption>
-          The held-out split is taken before Explore runs, so Verify always
-          scores on rows the analysis never touched.
-        </figcaption>
-      </figure>
-
-      <div class="io">
-        <div>
-          <div class="k">What you provide</div>
-          <ul>
-            <li><b>A model or its logs.</b> An open-weight checkpoint to probe, or existing eval output as JSON, JSONL, CSV or Parquet.</li>
-            <li><b>A question, in plain language.</b> “What predicts the failures here?”</li>
-            <li><b>A ceiling.</b> How invasive a repair may get, from <code>L1</code> to <code>L4</code>.</li>
-          </ul>
+  <!-- ============ CONSOLE ============ -->
+  <section class="sec console" id="console">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eyebrow">EvalRadar console</div>
+        <h2>Watch your models <em>from the inside.</em></h2>
+      </div>
+      <div class="frame-wrap">
+        <div class="frame" id="frame">
+          <div class="frame-bar"><i></i><i></i><i></i><span>console.evalvitals.com</span></div>
+          <img src="assets/evalradar-demo.gif" alt="EvalRadar console walkthrough: live traffic with flagged requests and the internal signals behind each flag." loading="lazy" width="1280" height="800">
         </div>
-        <div>
-          <div class="k">What comes back</div>
-          <ul>
-            <li><b>Verdicts, not vibes.</b> Each candidate signal marked confirmed or refuted on held-out cases, corrected for how many were tried.</li>
-            <li><b>An audit trail.</b> <code>analysis.py</code> as it ran, the normalised records, every figure and table, and the run's event log.</li>
-            <li><b>A repaired model, or the reason there isn't one.</b> A validated fix measured against the untouched baseline — or a recipe and the tier it needs.</li>
-          </ul>
+      </div>
+      <div class="console-notes">
+        <div class="rv" style="--s:0"><b>Caught before it is said</b><span>Flags arrive while the model is still deciding, not after the reply is out.</span></div>
+        <div class="rv" style="--s:1"><b>Private by construction</b><span>Prompts and replies are read where they already live. Nothing is uploaded.</span></div>
+        <div class="rv" style="--s:2"><b>Works with what you run</b><span>Any hosted API or self-hosted model, behind one console.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENARIOS ============ -->
+  <section class="sec" id="where" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eyebrow">Where it runs</div>
+        <h2>AI is at work everywhere. <em>Who is watching it?</em></h2>
+      </div>
+      <div class="cards">
+        <div class="card rv" style="--s:0">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
+          <div class="who">Model development</div>
+          <h3>Fix it before release</h3>
+          <p>Inspect internal layers, locate the mechanism behind a regression, and verify the repair before a checkpoint ships.</p>
+        </div>
+        <div class="card rv" style="--s:1">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></div>
+          <div class="who">AI engineering &amp; agents</div>
+          <h3>Agents you can leave running</h3>
+          <p>Watch live traffic across hosted and self-hosted models, and catch the step where an agent starts to drift.</p>
+        </div>
+        <div class="card rv" style="--s:2">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div>
+          <div class="who">Healthcare</div>
+          <h3>On-prem clinical safety</h3>
+          <p>Flag a risky clinical draft before anyone reads it, with patient data staying inside the hospital.</p>
+        </div>
+        <div class="card rv" style="--s:3">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <div class="who">Legal, finance &amp; sensitive work</div>
+          <h3>Leak-proof across vendors</h3>
+          <p>Stop client data from leaking through any model, and keep that protection when you change providers.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="row">
-    <div class="tick">02 / example</div>
-    <div class="stack">
-      <h2>What a full pass looks like</h2>
-      <figure>
-        <div class="term">
-          <div class="term-bar">
-            <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-            <span class="term-title">simulated run</span>
-            <button class="term-replay" type="button" id="replay">Replay</button>
+  <!-- ============ RESEARCH ============ -->
+  <section class="sec research" id="research">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eyebrow">Research</div>
+        <h2>Built on <em>original science.</em></h2>
+        <p>The products are the engineering form of what our lab publishes: find the mechanism behind a failure, intervene on it, and check that the intervention held.</p>
+      </div>
+
+      <div class="feature rv">
+        <div>
+          <div class="k">NeurIPS 2026 · Position paper · Spotlight</div>
+          <h3>Stop using plausibility as the criterion for explainable AI</h3>
+          <p>An explanation should be judged by whether it predicts what an intervention will do, not by how convincing it sounds. Evidence-gated verdicts over plausible guesses.</p>
+        </div>
+        <div class="star" aria-hidden="true">✦</div>
+      </div>
+
+      <div class="papers">
+        <a class="paper rv" href="https://arxiv.org/abs/2611.01342"><span class="area">Safety</span><span class="t"><b>J-Anchor:</b> defending against prefill attacks via J-space selective refusal restoration</span><span class="v">arXiv <span class="go">↗</span></span></a>
+        <a class="paper rv" href="https://arxiv.org/abs/2602.08901"><span class="area">Privacy</span><span class="t"><b>Mitigating memorization where it happens</b></span><span class="v">NeurIPS 2026 <span class="go">↗</span></span></a>
+        <a class="paper rv" href="https://arxiv.org/abs/2610.25767"><span class="area">Repair</span><span class="t"><b>EvalRx:</b> agentic diagnosis and verified repair of foundation models</span><span class="v">Open source <span class="go">↗</span></span></a>
+        <a class="paper rv" href="https://arxiv.org/abs/2610.33072"><span class="area">Probing</span><span class="t"><b>VLMProbe:</b> an open-source library for VLM probing and interpretation</span><span class="v">Open source <span class="go">↗</span></span></a>
+        <a class="paper rv" href="https://arxiv.org/abs/2611.39061"><span class="area">Self-improvement</span><span class="t"><b>VisionSI:</b> do self-improving vision-language agents really learn to see? Diagnosing and mitigating evidence drift</span><span class="v">arXiv <span class="go">↗</span></span></a>
+        <a class="paper rv" href="https://arxiv.org/abs/2605.25189"><span class="area">Alignment</span><span class="t"><b>Directional alignment</b> mitigates reward hacking in reinforcement learning for language models</span><span class="v">ICML 2026 <span class="go">↗</span></span></a>
+        <a class="paper rv" href="https://arxiv.org/abs/2605.10850"><span class="area">Reliability</span><span class="t"><b>Verification Mirage:</b> mapping and repairing the reliability boundary of self-verification in medical VQA</span><span class="v">arXiv <span class="go">↗</span></span></a>
+        <div class="paper rv"><span class="area">Agents</span><span class="t"><b>Coevoskills:</b> self-evolving agent skills via co-evolutionary verification</span><span class="v">COLM 2026</span></div>
+        <div class="paper rv"><span class="area">Systems</span><span class="t"><b>TextResNet:</b> decoupling and routing optimization signals in compound AI systems via deep residual tuning</span><span class="v">ICML 2026</span></div>
+        <div class="paper rv"><span class="area">Multimodal</span><span class="t"><b>When RAG hurts:</b> diagnosing and mitigating attention distraction in retrieval-augmented LVLMs</span><span class="v">ICML 2026</span></div>
+        <div class="paper rv"><span class="area">RL</span><span class="t"><b>On GRPO collapse in Search-R1:</b> the lazy likelihood-displacement death spiral</span><span class="v">ICML 2026</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WRITING ============ -->
+  <section class="sec" id="writing">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eyebrow">Writing &amp; reports</div>
+        <h2>Read the <em>thinking</em> behind the work.</h2>
+      </div>
+      <div class="writes">
+        <a class="write big rv" style="--s:0" href="./blog/understanding-bottleneck/">
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice">
+              <g>
+                <circle class="ring" cx="300" cy="110" r="30" stroke-opacity=".5"/>
+                <circle class="ring" cx="300" cy="110" r="60" stroke-opacity=".3"/>
+                <circle class="ring" cx="300" cy="110" r="90" stroke-opacity=".2"/>
+                <circle class="ring" cx="300" cy="110" r="120" stroke-opacity=".12"/>
+                <circle class="ring" cx="300" cy="110" r="150" stroke-opacity=".08"/>
+              </g>
+              <g class="sweep">
+                <path d="M300 110 L300 -40 A150 150 0 0 1 406 4 Z" fill="url(#sweepG)"/>
+              </g>
+              <defs>
+                <linearGradient id="sweepG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3B82F6" stop-opacity=".0"/><stop offset="1" stop-color="#3B82F6" stop-opacity=".28"/></linearGradient>
+              </defs>
+              <circle cx="300" cy="110" r="4" fill="#1D4ED8"/>
+              <circle cx="372" cy="62" r="3.5" fill="#D97706"><animate attributeName="opacity" values="0;1;0" dur="7s" repeatCount="indefinite"/></circle>
+              <circle cx="238" cy="160" r="3" fill="#1D4ED8"><animate attributeName="opacity" values="0;0;1;0" dur="7s" repeatCount="indefinite"/></circle>
+            </svg>
           </div>
-          <pre class="term-body" id="term" aria-label="Simulated EvalVitals run, escalating through the repair ladder and halting at L4"></pre>
-        </div>
-        <figcaption>
-          Above the divider: the system's real control flow, including the halt
-          at L4. Below it, in violet: a projection of one escalated
-          investigation — strategy choice, cost at the published H200 rate, and
-          the outcome a repair would have to demonstrate.
-        </figcaption>
-      </figure>
+          <div class="body">
+            <span class="tag">Essay</span>
+            <h3>As AI capabilities explode, understanding is the scarcest capability</h3>
+            <p>Why black-box patching breeds resistance once AI starts improving AI, and what medicine teaches about building instruments that read a model's internal vitals.</p>
+            <div class="meta"><span>Shaun (Xiaoxiao) Li · English &amp; 中文</span><span class="go">→</span></div>
+          </div>
+        </a>
+
+        <a class="write rv" style="--s:1" href="https://xxlya.github.io/editlens/" target="_blank" rel="noopener">
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid slice" id="gridArt"></svg>
+          </div>
+          <div class="body">
+            <span class="tag">Research</span>
+            <h3>What did Astra's edit actually do?</h3>
+            <p>An audit of Sparks of Weight-Space Programming (WSP): testing the explanations behind model-written weight edits with mechanistic interpretability.</p>
+            <div class="meta"><span>EditLens · WSP audit</span><span class="go">↗</span></div>
+          </div>
+        </a>
+
+        <a class="write rv" style="--s:2" href="./benchmark/">
+          <div class="art" aria-hidden="true">
+            <svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid slice">
+              <line x1="40" y1="180" x2="270" y2="180" stroke="#E7E5DF"/>
+              <line x1="40" y1="40" x2="40" y2="180" stroke="#E7E5DF"/>
+              <line class="tick-mark" x1="150" y1="40" x2="150" y2="180"/>
+              <path class="trace" d="M40 160 C 80 158, 110 150, 150 110 S 220 60, 270 55"/>
+              <path class="trace b" d="M40 165 C 90 164, 130 160, 170 150 S 240 120, 270 112"/>
+              <text x="154" y="52" font-family="JetBrains Mono, monospace" font-size="9" fill="#D97706" letter-spacing="1">BEFORE THE ANSWER</text>
+            </svg>
+          </div>
+          <div class="body">
+            <span class="tag">Benchmark</span>
+            <h3>Can we tell an answer will go wrong before it is written?</h3>
+            <p>A technical report on white-box monitorability: probes on internal states set against text classifiers, LLM judges and introspection methods.</p>
+            <div class="meta"><span>Technical report · English</span><span class="go">→</span></div>
+          </div>
+        </a>
+      </div>
     </div>
   </section>
 
-  <script>
-  (function () {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  <!-- ============ TEAM ============ -->
+  <section class="sec research" id="team">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eyebrow">Founders</div>
+        <h2>Research depth. <em>Systems that ship.</em></h2>
+      </div>
+      <div class="team">
+        <div class="person rv" style="--s:0">
+          <canvas class="avatar" data-seed="Xiaoxiao Li" width="21" height="21" role="img" aria-label="Pixel avatar for Shaun (Xiaoxiao) Li"></canvas>
+          <div>
+            <div class="nm"><a href="https://xxlya.github.io/" target="_blank" rel="noopener">Shaun (Xiaoxiao) Li</a></div>
+            <div class="rl">Co-founder &amp; CEO</div>
+          </div>
+          <p>Professor at UBC, CIFAR AI Chair and Canada Research Chair, and IC at Google GenAI. Yale PhD and core contributor to NVFlare. Works on trustworthy machine learning, large language models and AI agents.</p>
+        </div>
+        <div class="person rv" style="--s:1">
+          <canvas class="avatar" data-seed="Ruinan Jin" width="21" height="21" role="img" aria-label="Pixel avatar for Ronan Jin"></canvas>
+          <div>
+            <div class="nm"><a href="https://nanboy-ronan.github.io/Personal-Web/" target="_blank" rel="noopener">Ronan Jin</a></div>
+            <div class="rl">Co-founder</div>
+          </div>
+          <p>PhD researcher at UBC. Built customer-facing systems at AWS and Google, where the gap between a benchmark score and a shipped system becomes obvious. Leads agentic diagnostics in EvalRx.</p>
+        </div>
+        <div class="person rv" style="--s:2">
+          <canvas class="avatar" data-seed="Jiaqi Liu" width="21" height="21" role="img" aria-label="Pixel avatar for Jacky Liu"></canvas>
+          <div>
+            <div class="nm"><a href="https://scholar.google.com/citations?hl=en&amp;user=plvyb6oAAAAJ&amp;view_op=list_works&amp;sortby=pubdate" target="_blank" rel="noopener">Jacky Liu</a></div>
+            <div class="rl">Co-founder</div>
+          </div>
+          <p>PhD researcher at UBC. Former Alibaba researcher who built the open-source model Ovis and worked on Qwen. Leads foundation-model and multimodal repair in EvalRx.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    // Soft scroll edge under the floating chrome, rather than a permanent rule.
-    const bar = document.getElementById('topbar');
-    const onScroll = () => bar.classList.toggle('scrolled', window.scrollY > 8);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+  <!-- ============ CLOSING ============ -->
+  <section class="closing">
+    <svg class="rings" viewBox="0 0 1000 1000" aria-hidden="true">
+      <g class="r"><circle cx="500" cy="500" r="180"/><circle cx="500" cy="500" r="280"/><circle cx="500" cy="500" r="380"/><circle cx="500" cy="500" r="480"/></g>
+    </svg>
+    <div class="wrap">
+      <div class="eyebrow rv">Get started</div>
+      <h2 class="rv">Build AI you <em>understand.</em></h2>
+      <div class="cta rv">
+        <a class="btn solid mag" href="https://console.evalvitals.com">Open the console <span class="arr">→</span></a>
+        <a class="btn ghost mag" href="https://github.com/evalvitals/evalrx">EvalRx on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
 
-    // Sections arrive once, in reading order.
-    const targets = Array.from(document.querySelectorAll('.row > .stack, .row > .tick'));
-    if (reduced) {
-      targets.forEach(el => el.classList.add('in'));
-      return;
-    }
-    targets.forEach(el => el.classList.add('reveal'));
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top" aria-label="EvalVitals home"><svg viewBox="0 0 297.4 61" role="img" aria-label="EvalVitals"><use href="#ev-logo"/></svg></a>
+        <p>Instruments for understanding AI: monitor, diagnose, repair and evolve models you can trust.</p>
+      </div>
+      <div><h4>Products</h4><ul>
+        <li><a href="https://console.evalvitals.com">EvalRadar console</a></li>
+        <li><a href="https://github.com/evalvitals/evalrx">EvalRx</a></li>
+        <li><a href="https://pypi.org/project/evalrx/">PyPI</a></li>
+      </ul></div>
+      <div><h4>Read</h4><ul>
+        <li><a href="./blog/understanding-bottleneck/">Essay</a></li>
+        <li><a href="https://xxlya.github.io/editlens/">WSP audit</a></li>
+        <li><a href="./benchmark/">Benchmark</a></li>
+      </ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="#research">Research</a></li>
+        <li><a href="#team">Founders</a></li>
+        <li><a href="https://github.com/evalvitals">GitHub</a></li>
+      </ul></div>
+    </div>
+    <div class="legal"><span>© 2026 EvalVitals · evalvitals.com</span><a class="support" href="https://nebius.com" target="_blank" rel="noopener"><span>Supported by</span><img src="assets/nebius-logo.svg" alt="Nebius" width="95" height="26"></a></div>
+  </div>
+</footer>
 
-    // Position check rather than IntersectionObserver: an instant jump (anchor
-    // link, End key, restored scroll) skips straight past elements, and an
-    // observer that never fires would leave them permanently invisible.
-    let pending = targets.slice();
+<script>
+(function () {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(pointer: fine)').matches;
+
+  /* ---------- nav: glass on scroll, hide on scroll down, active link ---------- */
+  const nav = document.getElementById('nav');
+  let lastY = scrollY;
+  const navLinks = Array.from(nav.querySelectorAll('.links a[href^="#"]'));
+  const targets = navLinks.map(a => document.querySelector(a.getAttribute('href')));
+  function onNav() {
+    const y = scrollY;
+    nav.classList.toggle('scrolled', y > 10);
+    nav.classList.toggle('hide', y > 600 && y > lastY + 4);
+    if (y < lastY - 4 || y < 600) nav.classList.remove('hide');
+    lastY = y;
+    let cur = -1;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
+    navLinks.forEach((a, i) => a.classList.toggle('on', i === cur));
+  }
+  addEventListener('scroll', onNav, { passive: true }); onNav();
+
+  /* ---------- copy ---------- */
+  const copy = document.getElementById('copy');
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('pip install evalrx'); } catch (e) {}
+    copy.classList.add('done'); setTimeout(() => copy.classList.remove('done'), 1400);
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  const rv = Array.from(document.querySelectorAll('.rv'));
+  if (reduced) rv.forEach(el => el.classList.add('in'));
+  else {
+    let pending = rv.slice();
     const sweep = () => {
       if (!pending.length) return;
-      const limit = window.innerHeight * 0.92;
-      pending = pending.filter(el => {
-        if (el.getBoundingClientRect().top >= limit) return true;
-        el.classList.add('in');
-        return false;
-      });
+      const lim = innerHeight * 0.9;
+      pending = pending.filter(el => { if (el.getBoundingClientRect().top >= lim) return true; el.classList.add('in'); return false; });
     };
-    sweep();
-    window.addEventListener('scroll', sweep, { passive: true });
-    window.addEventListener('resize', sweep, { passive: true });
-    // Backstop: whatever the scroll path, nothing stays hidden.
-    setTimeout(() => targets.forEach(el => el.classList.add('in')), 4000);
-  })();
+    sweep(); addEventListener('scroll', sweep, { passive: true }); addEventListener('resize', sweep, { passive: true });
+    setTimeout(() => rv.forEach(el => el.classList.add('in')), 9000);
+  }
 
-  (function () {
-    const LINES = [
-      ['<span class="c-dim">$</span> <span class="c-cmd">evalvitals investigate</span> qwen3-vl-8b-instruct <span class="c-dim">\\</span>', 90],
-      ['      <span class="c-dim">--probe</span> pope-adversarial <span class="c-dim">--holdout</span> 0.4 <span class="c-dim">--max-tier</span> L4', 260],
-      ['', 120],
-      ['<span class="c-key">M1</span>  probe          <span class="c-dim">············</span> 606 cases · <span class="c-no">126 fail</span> (20.8%)', 340],
-      ['<span class="c-key">M2</span>  explore        <span class="c-dim">············</span> 23 figures · 4 candidate signals', 340],
-      ['<span class="c-key">M3</span>  diagnose       <span class="c-dim">············</span> 2 falsifiable hypotheses', 340],
-      ['<span class="c-key">M5</span>  verify         <span class="c-dim">············</span> held-out n=242 · e-BH α=0.05', 380],
-      ['    <span class="c-ok">✓</span> peaked_attention  <span class="c-dim">confirmed</span>  CI +0.360..+0.589', 200],
-      ['    <span class="c-no">✗</span> top1_share_high   <span class="c-dim">refuted</span>', 120],
-      ['    <span class="c-no">✗</span> peripheral_attn   <span class="c-dim">refuted</span>', 120],
-      ['', 200],
-      ['<span class="c-key">M4</span>  repair <span class="c-dim">— climbing the ladder, ceiling L4</span>', 320],
-      ['    <span class="c-dim">L1 </span> prompt rewrite        <span class="c-no">✗</span> +0.4pp  <span class="c-dim">p=0.41 vs baseline</span>', 420],
-      ['    <span class="c-dim">L2 </span> attention-guided crop <span class="c-no">✗</span> +1.2pp  <span class="c-dim">p=0.19 vs baseline</span>', 420],
-      ['    <span class="c-dim">L3b</span> attention reweight    <span class="c-no">✗</span> +1.1pp  <span class="c-dim">p=0.22 vs baseline</span>', 420],
-      ['        <span class="c-warn">all candidates exhausted below L4</span>', 300],
-      ['', 180],
-      ['<span class="c-warn">↑</span>  escalate <span class="c-dim">→</span> <span class="c-key">L4 parameter space</span>', 380],
-      ['    fine-tune recipe written <span class="c-dim">→</span> finetune_spec.json', 300],
-      ['      base     Qwen3-VL-8B-Instruct <span class="c-dim">(open weights)</span>', 160],
-      ['      data     1,204 pairs drawn from the confirmed mode', 160],
-      ['      method   LoRA r=16 · 2 epochs · bf16', 160],
-      ['      re-test  242 held-out cases vs unmodified baseline', 160],
-      ['', 240],
-      ['<span class="c-warn">⏸  L4 executor not built — recipe recorded, not run.</span>', 220],
-      ['', 320],
-      ['<span class="c-proj">┄┄┄ below this line: projected on target hardware, not measured ┄┄┄</span>', 480],
-      ['', 200],
-      ['<span class="c-key">P?</span>  strategy selection <span class="c-dim">— confirmed mode: over-concentrated attention</span>', 300],
-      ['    <span class="c-ok">▸</span> P1 attention-grounding LoRA  <span class="c-dim">targets the measured mechanism</span>', 200],
-      ['    <span class="c-ok">▸</span> P2 contrastive DPO           <span class="c-dim">hallucinated yes / correct no</span>', 200],
-      ['    <span class="c-dim">· P3 counterfactual SFT        held in reserve</span>', 160],
-      ['    <span class="c-dim">· P4 full fine-tune            held in reserve</span>', 260],
-      ['', 200],
-      ['<span class="c-key">$$</span>  cost estimate <span class="c-dim">— 8 × H200 SXM @ $2.30/GPU-h</span>', 320],
-      ['    P1  LoRA        0.8 h    <span class="c-proj">$14.72</span>', 180],
-      ['    P2  DPO         2.4 h    <span class="c-proj">$44.16</span>', 180],
-      ['    re-test         0.3 h    <span class="c-proj">$5.52</span>', 180],
-      ['    <span class="c-dim">──────────────────────────────</span>', 120],
-      ['    total           3.5 h    <span class="c-proj">$64.40</span>', 380],
-      ['', 220],
-      ['<span class="c-key">▶</span>  projected run <span class="c-dim">— 8 × H200, bf16, grad-ckpt</span>', 320],
-      ['    <span class="c-dim">P1</span>  step  200/1200  loss 0.842  <span class="c-dim">▓▓▒░░░░░░░</span>  gpu 91%', 260],
-      ['    <span class="c-dim">P1</span>  step  700/1200  loss 0.517  <span class="c-dim">▓▓▓▓▓▓░░░░</span>  gpu 93%', 260],
-      ['    <span class="c-dim">P1</span>  step 1200/1200  loss 0.388  <span class="c-dim">▓▓▓▓▓▓▓▓▓▓</span>  <span class="c-ok">converged</span>', 300],
-      ['    <span class="c-dim">P2</span>  step  900/900   loss 0.204  <span class="c-dim">▓▓▓▓▓▓▓▓▓▓</span>  <span class="c-ok">converged</span>', 340],
-      ['', 220],
-      ['<span class="c-key">↺</span>  re-test <span class="c-dim">— 242 held-out cases vs unmodified baseline</span>', 340],
-      ['    hallucination rate  34.4% <span class="c-dim">→</span> <span class="c-ok">21.9%</span>   <span class="c-ok">Δ −12.5pp</span>', 260],
-      ['    McNemar paired      <span class="c-ok">p = 0.0007</span>  <span class="c-dim">repair holds</span>', 240],
-      ['    no-free-lunch check <span class="c-dim">present-object detection 100% → 99.6%</span>', 240],
-      ['', 240],
-      ['<span class="c-proj">   Figures above are a projection of what one escalated</span>', 140],
-      ['<span class="c-proj">   investigation would cost and produce. Running it is the gap.</span>', 0],
-    ];
-
-    const term = document.getElementById('term');
-    const replay = document.getElementById('replay');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let timers = [];
-
-    function renderAll() {
-      term.innerHTML = LINES.map(l => '<span class="l">' + (l[0] || ' ') + '</span>').join('');
-    }
-
-    function play() {
-      timers.forEach(clearTimeout); timers = [];
-      term.innerHTML = LINES.map(l => '<span class="l pending">' + (l[0] || ' ') + '</span>').join('')
-        + '<span class="l"><span class="caret"></span></span>';
-      const nodes = term.querySelectorAll('.l');
-      let t = 0;
-      LINES.forEach((line, i) => {
-        t += line[1];
-        timers.push(setTimeout(() => {
-          nodes[i].classList.remove('pending');
-          const caret = nodes[nodes.length - 1];
-          if (i === LINES.length - 1) caret.remove();
-        }, t));
+  /* ---------- magnetic buttons + spotlight cards ---------- */
+  if (fine && !reduced) {
+    document.querySelectorAll('.mag').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * 0.22, y = (e.clientY - r.top - r.height / 2) * 0.3;
+        el.style.transform = `translate(${x}px, ${y}px)`;
       });
-    }
-
-    if (reduced) {
-      renderAll();
-      replay.remove();
-    } else {
-      renderAll();
-      let started = false;
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach(e => {
-          if (e.isIntersecting && !started) { started = true; play(); io.disconnect(); }
-        });
-      }, { threshold: 0.35 });
-      io.observe(term);
-      replay.addEventListener('click', play);
-    }
-  })();
-  </script>
-
-  <section class="row">
-    <div class="tick">03 / ladder</div>
-    <div class="stack">
-      <h2>“Fix it” is not one action</h2>
-      <p>
-        Repairs are ordered by how deeply they cut into the model. Each rung buys
-        causal reach and costs deployability. The ceiling is yours to set —
-        escalation is recommended, never automatic.
-      </p>
-      <div class="ladder">
-        <div class="rung">
-          <div class="lvl">L1</div><div class="gauge"></div>
-          <div class="what"><b>Input space.</b> Prompt and instruction rewrites.</div>
-          <div class="state built">Built</div>
-        </div>
-        <div class="rung">
-          <div class="lvl">L2</div><div class="gauge"></div>
-          <div class="what"><b>Scaffold space.</b> Multi-call pipelines, external tools, aggregation around an unchanged model.</div>
-          <div class="state built">Built</div>
-        </div>
-        <div class="rung">
-          <div class="lvl">L3a</div><div class="gauge"></div>
-          <div class="what"><b>Internals, read.</b> Attention-guided cropping, contrastive decoding, confidence routing.</div>
-          <div class="state built">Built</div>
-        </div>
-        <div class="rung">
-          <div class="lvl">L3b</div><div class="gauge"></div>
-          <div class="what"><b>Internals, write.</b> Attention reweighting, sink suppression, activation steering.</div>
-          <div class="state built">Built</div>
-        </div>
-        <div class="rung stop">
-          <div class="lvl">L4</div><div class="gauge"></div>
-          <div class="what"><b>Parameter space.</b> Build a dataset, fine-tune, re-test. The system writes the recipe and decides when one is needed — it cannot yet run it.</div>
-          <div class="state gap">In progress</div>
-        </div>
-      </div>
-      <h3 style="margin-top:0.6rem">Inside L4: the parameter-space strategies</h3>
-      <p>
-        The confirmed mode decides which repair is worth paying for. In the
-        worked example — hallucinations show <em>over-concentrated</em> attention
-        — that points at grounding, not more data. Ordered by cost:
-      </p>
-      <div class="ladder">
-        <div class="rung">
-          <div class="lvl">P1</div><div class="gauge"></div>
-          <div class="what"><b>Attention-grounding LoRA.</b> Cross-attention adapters with a loss penalising attention mass outside the queried region.</div>
-          <div class="state">cheapest</div>
-        </div>
-        <div class="rung">
-          <div class="lvl">P2</div><div class="gauge"></div>
-          <div class="what"><b>Contrastive preference tuning.</b> DPO over hallucinated “yes” against correct rejection — the decision boundary, not the content.</div>
-          <div class="state">low</div>
-        </div>
-        <div class="rung">
-          <div class="lvl">P3</div><div class="gauge"></div>
-          <div class="what"><b>Counterfactual SFT.</b> Absent-object negatives mined from high-co-occurrence scenes.</div>
-          <div class="state">medium</div>
-        </div>
-        <div class="rung stop">
-          <div class="lvl">P4</div><div class="gauge"></div>
-          <div class="what"><b>Full fine-tune or projector retrain.</b> For modes that survive every cheaper repair.</div>
-          <div class="state">highest</div>
-        </div>
-      </div>
-      <p style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);line-height:1.6">
-        Design space, not shipped code.
-      </p>
-    </div>
-  </section>
-
-  <section class="row">
-    <div class="tick">04 / trust</div>
-    <div class="stack">
-      <h2>From hypothesis to verdict</h2>
-      <p>
-        EvalVitals verifies a diagnosis before it becomes a repair. A senior
-        researcher can list ten plausible mechanisms for a failure; an agent will
-        list fifty. Fluent explanations are easy to produce, and the loop tells
-        you which of them hold on your data.
-      </p>
-
-      <h3 style="margin-top:1.4rem">Against current practice</h3>
-      <div class="cmp-wrap">
-        <table class="cmp">
-          <thead>
-            <tr>
-              <th>Approach</th>
-              <th>How the hypothesis is formed</th>
-              <th>How it is tested</th>
-              <th>What the conclusion rests on</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Hire an experimentalist</td>
-              <td>Experience and intuition, a handful of candidates at a time</td>
-              <td>An ablation designed after seeing the data, weeks of senior time per model</td>
-              <td class="basis weak"><b>The analyst</b> — one researcher's reading of the data, and the ablation they chose to run</td>
-            </tr>
-            <tr>
-              <td>Let an agent enumerate</td>
-              <td>Dozens of plausible candidates at once</td>
-              <td>A full fine-tune for each one you can afford</td>
-              <td class="basis weak"><b>The budget</b> — whichever candidates you could afford to test</td>
-            </tr>
-            <tr class="us">
-              <td>EvalVitals</td>
-              <td>Drawn from published repair results and the memory of past runs</td>
-              <td>Cross-validated while exploring, then decided once on a separate sealed set</td>
-              <td class="basis strong"><b>The data</b> — a measured effect on reserved cases, reproducible from the run log</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p class="thesis">
-        A run can end with a question rather than a repair — on the committed
-        example, one signal of four survived adjudication, and every candidate
-        below L4 finished level with the baseline. Learning that a mechanism
-        remains open, before a cluster pays for it, is the cheapest result the
-        loop returns.
-      </p>
-    </div>
-  </section>
-
-
-  <section class="row">
-    <div class="tick">05 / market</div>
-    <div class="stack">
-      <h2>Who needs this, and when it is sellable</h2>
-      <p>
-        The buyer is anyone who ships or depends on an open-weight model and
-        cannot currently answer “why did it fail, and did the fix work?”
-      </p>
-
-      <div class="scen">
-        <div>
-          <div class="who">Model release QA</div>
-          <h4>Before you publish a checkpoint</h4>
-          <p>Find and repair the failure modes your benchmark score hides, and ship the evidence bundle alongside the model card.</p>
-        </div>
-        <div>
-          <div class="who">Regulated deployment</div>
-          <h4>When “it got better” is not enough</h4>
-          <p>Clinical, financial and safety-critical settings need a documented mechanism and a verified repair, not a moved metric.</p>
-        </div>
-        <div>
-          <div class="who">Fine-tune debugging</div>
-          <h4>Your tune made it worse, somewhere</h4>
-          <p>The aggregate barely moved but a slice regressed. Locate the slice, identify the mechanism, and test whether reverting or retraining fixes it.</p>
-        </div>
-        <div>
-          <div class="who">Model selection</div>
-          <h4>Which open checkpoint for <em>your</em> failure</h4>
-          <p>Compare candidates on the failure modes that matter to your product rather than on a public leaderboard.</p>
-        </div>
-        <div>
-          <div class="who">Post-incident</div>
-          <h4>A production failure needs a cause</h4>
-          <p>Turn a customer-visible incident into a diagnosed mechanism and a repair that is measured against the model you were already running.</p>
-        </div>
-        <div>
-          <div class="who">Independent verification</div>
-          <h4>Does that published fix generalise?</h4>
-          <p>Re-test a reported mechanism and its intervention on held-out cases and across model scales, before adopting it.</p>
-        </div>
-        <div>
-          <div class="who">Forward-deployed engineering</div>
-          <h4>The engagement, minus week three</h4>
-          <p>You staff senior engineers to sit inside each customer's failures. Run the loop first and the engagement opens with a diagnosed mechanism instead of spending three weeks arriving at one.</p>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <section class="row">
-    <div class="tick">06 / research</div>
-    <div class="stack">
-      <h2>The work underneath</h2>
-      <p>
-        The loop is a productised version of what we do as research: find the
-        mechanism behind a model's failure, then intervene on it and check the
-        intervention held.
-      </p>
-      <div class="papers">
-        <div>
-          <div class="t"><em>Coevoskills:</em> Self-evolving agent skills via co-evolutionary verification</div>
-          <div class="v">COLM 2026</div>
-        </div>
-        <div>
-          <div class="t">Directional alignment mitigates reward hacking in reinforcement learning for language models</div>
-          <div class="v">ICML 2026</div>
-        </div>
-        <div>
-          <div class="t"><em>TextResNet:</em> Decoupling and routing optimization signals in compound AI systems via deep residual tuning</div>
-          <div class="v">ICML 2026</div>
-        </div>
-        <div>
-          <div class="t">When RAG hurts: Diagnosing and mitigating attention distraction in retrieval-augmented LVLMs</div>
-          <div class="v">ICML 2026</div>
-        </div>
-        <div>
-          <div class="t">On GRPO collapse in Search-R1: The lazy likelihood-displacement death spiral</div>
-          <div class="v">ICML 2026</div>
-        </div>
-        <div>
-          <div class="t">When single-agent with skills replace multi-agent systems, and when they fail</div>
-          <div class="v">Agent Skills 2026</div>
-        </div>
-        <div>
-          <div class="t"><em>UltraVR:</em> A diagnostic ultra-resolution image-VQA benchmark for evidence-grounded reasoning</div>
-          <div class="v pre">Preprint</div>
-        </div>
-      </div>
-      <div class="cta">
-        <a class="btn solid" href="https://github.com/evalvitals/evalvitals">github.com/evalvitals</a>
-        <a class="btn ghost" href="https://pypi.org/project/evalvitals/">pip install evalvitals</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="row">
-    <div class="tick">07 / team</div>
-    <div class="stack">
-      <h2>Founders</h2>
-      <div class="team">
-        <div>
-          <canvas class="avatar" data-seed="Xiaoxiao Li" width="21" height="21" role="img" aria-label="Pixel avatar for Xiaoxiao Li"></canvas>
-          <div>
-            <div class="nm"><a href="https://xxlya.github.io/" target="_blank" rel="noopener noreferrer">Xiaoxiao Li</a></div>
-            <div class="rl">UBC Professor · Google</div>
-          </div>
-          <p class="bio">CIFAR AI Chair and Canada Research Chair at UBC, IC at Google GenAI. Research spans trustworthy machine learning, optimization, large language models and AI agents.</p>
-        </div>
-        <div>
-          <canvas class="avatar" data-seed="Ruinan Jin" width="21" height="21" role="img" aria-label="Pixel avatar for Ruinan Jin"></canvas>
-          <div>
-            <div class="nm"><a href="https://nanboy-ronan.github.io/Personal-Web/" target="_blank" rel="noopener noreferrer">Ruinan Jin</a></div>
-            <div class="rl">UBC · AWS &amp; Google</div>
-          </div>
-          <p class="bio">Graduate student at UBC. Internships at AWS and Google on customer-facing projects, which is where the gap between a benchmark score and a shipped system becomes obvious.</p>
-        </div>
-        <div>
-          <canvas class="avatar" data-seed="Jiaqi Liu" width="21" height="21" role="img" aria-label="Pixel avatar for Jiaqi Liu"></canvas>
-          <div>
-            <div class="nm"><a href="https://scholar.google.com/citations?hl=en&amp;user=plvyb6oAAAAJ&amp;view_op=list_works&amp;sortby=pubdate" target="_blank" rel="noopener noreferrer">Jiaqi Liu</a></div>
-            <div class="rl">UBC · Alibaba</div>
-          </div>
-          <p class="bio">Graduate student at UBC. Former Alibaba researcher, building Alibaba’s top-ranked open-source model Ovis and developing on Qwen.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <script>
-  // Deterministic pixel avatars. A name hashes to a mirrored bit grid, drawn
-  // on canvas rather than shipped as image files — no external requests, and
-  // it re-tints when the viewer flips theme.
-  (function () {
-    const hash = (s) => {
-      let h = 2166136261;
-      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return h >>> 0;
-    };
-    function draw(cv) {
-      const seed = cv.dataset.seed || '';
-      const cs = getComputedStyle(document.documentElement);
-      const on = cs.getPropertyValue('--accent').trim() || '#0B6E6E';
-      const dim = cs.getPropertyValue('--ink-2').trim() || '#33454A';
-      const ctx = cv.getContext('2d');
-      const N = 7, cell = 3;               // 7x7 blocks at 3px = 21px canvas
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      let h = hash(seed);
-      const next = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); return (h >>> 0) / 4294967296; };
-      for (let y = 0; y < N; y++) {
-        for (let x = 0; x < Math.ceil(N / 2); x++) {
-          const r = next();
-          if (r < 0.44) continue;
-          ctx.fillStyle = r > 0.82 ? dim : on;
-          ctx.fillRect(x * cell, y * cell, cell, cell);
-          ctx.fillRect((N - 1 - x) * cell, y * cell, cell, cell);  // mirror
-        }
-      }
-    }
-    const all = () => document.querySelectorAll('canvas.avatar').forEach(draw);
-    all();
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', all);
-    new MutationObserver(all).observe(document.documentElement, {
-      attributes: true, attributeFilter: ['data-theme'],
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
     });
-  })();
-  </script>
+    document.querySelectorAll('.card, .write').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
 
-  <footer>
-    <div>EvalVitals — model health for open-weight models: diagnosed, repaired, verified</div>
-  </footer>
+  /* ---------- thesis: words light up as you read ---------- */
+  const st = document.getElementById('statement');
+  const parts = st.textContent.trim().split(/\s+/);
+  st.innerHTML = parts.map(w => {
+    const key = /^\*.*\*$/.test(w);
+    return `<span class="sw${key ? ' key' : ''}">${key ? w.slice(1, -1) : w}</span>`;
+  }).join(' ');
+  const words = Array.from(st.querySelectorAll('.sw'));
+  function lightWords() {
+    const r = st.getBoundingClientRect();
+    const start = innerHeight * 0.85, end = innerHeight * 0.35;
+    const p = Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height * 0.6)));
+    const n = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle('lit', i < n));
+  }
+  if (reduced) words.forEach(w => w.classList.add('lit'));
+  else { addEventListener('scroll', lightWords, { passive: true }); lightWords(); }
 
-</div>
+  /* ---------- platform loop ---------- */
+  const R = 170, C = 2 * Math.PI * R;
+  const prog = document.getElementById('loopProg');
+  const orb = document.getElementById('orb');
+  const center = document.getElementById('loopCenter');
+  const nodes = Array.from(document.querySelectorAll('.loop-svg .node'));
+  const steps = Array.from(document.querySelectorAll('.step'));
+  const loop = document.getElementById('loop');
+  const ticks = document.getElementById('ticks');
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * Math.PI * 2, r1 = i % 6 === 0 ? 182 : 186, r2 = 192;
+    const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    l.setAttribute('class', 'tick');
+    l.setAttribute('x1', 200 + r1 * Math.sin(a)); l.setAttribute('y1', 200 - r1 * Math.cos(a));
+    l.setAttribute('x2', 200 + r2 * Math.sin(a)); l.setAttribute('y2', 200 - r2 * Math.cos(a));
+    ticks.appendChild(l);
+  }
+  prog.style.strokeDasharray = C;
+  const NAMES = ['Monitor', 'Diagnose', 'Evolve'];
+  let active = -1, loopP = 0, orbA = 0;
+  function onLoop() {
+    const r = loop.getBoundingClientRect();
+    loopP = Math.min(1, Math.max(0, (innerHeight * 0.5 - r.top) / Math.max(1, r.height - innerHeight * 0.5)));
+    prog.style.strokeDashoffset = C * (1 - Math.max(0.02, loopP));
+    let a = 0;
+    steps.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.55) a = i; });
+    if (a !== active) {
+      active = a;
+      steps.forEach((s, i) => s.classList.toggle('on', i === a));
+      nodes.forEach((n, i) => n.classList.toggle('on', i <= a));
+      center.textContent = NAMES[a];
+    }
+  }
+  addEventListener('scroll', onLoop, { passive: true }); addEventListener('resize', onLoop, { passive: true }); onLoop();
+  if (!reduced) {
+    (function spinOrb(t) {
+      // The orb leads the drawn arc, then keeps circling slowly so the loop reads as alive.
+      const target = loopP * Math.PI * 2 + t * 0.00035;
+      orbA += (target - orbA) * 0.08;
+      orb.setAttribute('cx', 200 + R * Math.sin(orbA));
+      orb.setAttribute('cy', 200 - R * Math.cos(orbA));
+      requestAnimationFrame(spinOrb);
+    })(0);
+  }
+
+  /* ---------- console frame flattens as it arrives ---------- */
+  const frame = document.getElementById('frame');
+  function onFrame() {
+    if (reduced) return;
+    const r = frame.getBoundingClientRect();
+    const t = Math.min(1, Math.max(0, (r.top - innerHeight * 0.15) / (innerHeight * 0.75)));
+    frame.style.setProperty('--t', t.toFixed(3));
+  }
+  addEventListener('scroll', onFrame, { passive: true }); onFrame();
+
+  /* ---------- weight-grid art ---------- */
+  const g = document.getElementById('gridArt');
+  let cells = '';
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 13; x++) {
+    const d = ((x * 7 + y * 13) % 23) * 0.21;
+    cells += `<rect class="cell" x="${24 + x * 20}" y="${22 + y * 20}" width="14" height="14" rx="3" style="--dl:${d.toFixed(2)}s"/>`;
+  }
+  g.innerHTML = cells + '<rect x="122" y="80" width="56" height="56" rx="6" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4 3"/>';
+})();
+
+/* ---------- hero: a live cross-section of a model ---------- */
+(function () {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const box = document.getElementById('viz');
+  const cv = document.getElementById('field');
+  const ctx = cv.getContext('2d');
+  const chip = document.getElementById('chip');
+  const LAYERS = [5, 8, 11, 13, 13, 11, 8, 5];
+  const LABELS = ['refusal direction', 'evidence drift', 'hint influence', 'memorized span', 'reward shortcut', 'unsafe intent'];
+  // forward = layer to layer, skip = residual connection over a layer, back/self = recurrent loops.
+  const RGB = { fwd: '29, 78, 216', skip: '99, 102, 241', back: '13, 148, 136', self: '13, 148, 136' };
+  let W = 0, H = 0, dpr = 1, nodes = [], edges = [], pulses = [], running = true;
+  let lens = { x: 0, y: 0, tx: 0, ty: 0, r: 0 }, pointer = null, lastPointer = -1e9;
+  let flag = null, nextFlag = 1800, t0 = performance.now();
+
+  function bez(e, t) {
+    if (e.kind === 'self') {
+      const th = e.th0 + t * Math.PI * 2;
+      return { x: e.cx + e.r * Math.cos(th), y: e.cy + e.r * Math.sin(th) };
+    }
+    const u = 1 - t, a = e.a, b = e.b, c1 = e.c1, c2 = e.c2;
+    return {
+      x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x,
+      y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y,
+    };
+  }
+  function addEdge(e) {
+    e.heat = 0;
+    let len = 0, prev = bez(e, 0);
+    for (let i = 1; i <= 20; i++) { const q = bez(e, i / 20); len += Math.hypot(q.x - prev.x, q.y - prev.y); prev = q; }
+    e.len = Math.max(8, len);
+    edges.push(e); e.a.out.push(e);
+  }
+
+  function layout() {
+    const r = box.getBoundingClientRect();
+    W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    nodes = []; edges = []; pulses = [];
+    const padX = W * 0.1, padY = H * 0.16;
+    LAYERS.forEach((n, li) => {
+      const x = padX + (W - 2 * padX) * li / (LAYERS.length - 1);
+      const span = (H - 2 * padY) * (0.42 + 0.58 * Math.sin(Math.PI * (li + 0.5) / LAYERS.length));
+      for (let k = 0; k < n; k++) {
+        const y = H / 2 - span / 2 + span * (n === 1 ? 0.5 : k / (n - 1));
+        nodes.push({ x, y, li, k, glow: 0, flag: 0, out: [] });
+      }
+    });
+    const byLayer = LAYERS.map((_, li) => nodes.filter(n => n.li === li));
+    const nearest = (layer, y) => layer.reduce((m, q) => Math.abs(q.y - y) < Math.abs(m.y - y) ? q : m);
+
+    // Forward connections.
+    byLayer.forEach((layer, li) => {
+      if (li === LAYERS.length - 1) return;
+      const next = byLayer[li + 1];
+      layer.forEach(a => {
+        next.slice().sort((p, q) => Math.abs(p.y - a.y) - Math.abs(q.y - a.y)).slice(0, 3).forEach(b => {
+          const mx = (a.x + b.x) / 2;
+          addEdge({ kind: 'fwd', a, b, c1: { x: mx, y: a.y }, c2: { x: mx, y: b.y } });
+        });
+      });
+    });
+
+    // Residual connections: jump one layer, bowing away from the centre so they read as bypasses.
+    byLayer.forEach((layer, li) => {
+      if (li > LAYERS.length - 3) return;
+      layer.forEach((a, k) => {
+        if (k % 3 !== 1) return;
+        const b = nearest(byLayer[li + 2], a.y);
+        const bow = (a.y < H / 2 ? -1 : 1) * H * 0.075, dx = b.x - a.x;
+        addEdge({ kind: 'skip', a, b, c1: { x: a.x + dx * 0.3, y: a.y + bow }, c2: { x: b.x - dx * 0.3, y: b.y + bow } });
+      });
+    });
+
+    // Loops: the output feeds back into the input underneath, and a shorter recurrence runs over the top.
+    const last = byLayer[LAYERS.length - 1], L1 = byLayer[1], L2 = byLayer[2], L5 = byLayer[5];
+    const lo = { a: last[last.length - 1], b: L1[L1.length - 1] };
+    addEdge({ kind: 'back', a: lo.a, b: lo.b, c1: { x: lo.a.x + W * 0.07, y: H * 0.93 }, c2: { x: lo.b.x - W * 0.07, y: H * 0.93 } });
+    const hi = { a: L5[0], b: L2[0] };
+    addEdge({ kind: 'back', a: hi.a, b: hi.b, c1: { x: hi.a.x + W * 0.04, y: H * 0.0 }, c2: { x: hi.b.x - W * 0.04, y: H * 0.0 } });
+
+    // Self-loops on a few hidden units: recurrence in place.
+    [[2, 3], [3, 9], [4, 2], [5, 8]].forEach(([li, k]) => {
+      const n = byLayer[li][Math.min(k, byLayer[li].length - 1)];
+      const dir = n.y < H / 2 ? -1 : 1, rr = Math.max(7, W * 0.016);
+      addEdge({ kind: 'self', a: n, b: n, cx: n.x, cy: n.y + dir * rr, r: rr, th0: dir > 0 ? -Math.PI / 2 : Math.PI / 2 });
+    });
+
+    lens.r = Math.max(48, Math.min(W, H) * 0.14);
+    if (!lens.x) { lens.x = W * 0.5; lens.y = H * 0.5; }
+  }
+
+  function pick(list) { return list[(Math.random() * list.length) | 0]; }
+  function route(p, n) {
+    const by = k => n.out.filter(e => e.kind === k);
+    const back = by('back'), self = by('self'), skip = by('skip'), fwd = by('fwd');
+    if (back.length && Math.random() < 0.6) return pick(back);
+    if (self.length && p.e.kind !== 'self' && Math.random() < 0.45) return pick(self);
+    if (skip.length && Math.random() < 0.3) return pick(skip);
+    return fwd.length ? pick(fwd) : null;
+  }
+
+  function spawn() {
+    const start = pick(nodes.filter(n => n.li === 0));
+    const fwd = start.out.filter(e => e.kind === 'fwd');
+    pulses.push({ e: pick(fwd), t: 0, v: 1.1 + Math.random() * 0.8, hops: 0 });
+  }
+
+  function step(now) {
+    if (!running) return;
+    const dt = Math.min(48, now - (step.last || now)); step.last = now;
+    const time = now - t0;
+
+    // Lens: follow the pointer, otherwise roam on a slow Lissajous path.
+    if (pointer && now - lastPointer < 2500) { lens.tx = pointer.x; lens.ty = pointer.y; }
+    else { lens.tx = W * (0.5 + 0.3 * Math.sin(time * 0.00021)); lens.ty = H * (0.5 + 0.26 * Math.sin(time * 0.00033 + 1.2)); }
+    lens.x += (lens.tx - lens.x) * 0.06; lens.y += (lens.ty - lens.y) * 0.06;
+
+    if (Math.random() < dt / 70 && pulses.length < 50) spawn();
+    pulses = pulses.filter(p => {
+      p.t += p.v * (dt / 16) / p.e.len;
+      if (p.t >= 1) {
+        const n = p.e.b; n.glow = Math.min(1, n.glow + 0.55);
+        const next = ++p.hops < 26 ? route(p, n) : null;
+        if (!next) return false;
+        p.e = next; p.t = 0;
+      }
+      p.e.heat = Math.min(1, p.e.heat + 0.05);
+      return true;
+    });
+
+    // Occasionally a node inside the model reads unusual: flag it.
+    nextFlag -= dt;
+    if (nextFlag <= 0 && !flag) {
+      const mids = nodes.filter(n => n.li >= 2 && n.li <= 5);
+      const n = mids[(Math.random() * mids.length) | 0];
+      flag = { n, life: 3200, label: LABELS[(Math.random() * LABELS.length) | 0] };
+      chip.textContent = flag.label;
+      chip.style.left = n.x + 'px'; chip.style.top = n.y + 'px';
+      chip.classList.add('on');
+      if (!pointer || now - lastPointer > 2500) { lens.tx = n.x; lens.ty = n.y; }
+    }
+    if (flag) {
+      flag.life -= dt; flag.n.flag = Math.min(1, flag.n.flag + dt / 300);
+      if (!pointer || now - lastPointer > 2500) { lens.x += (flag.n.x - lens.x) * 0.04; lens.y += (flag.n.y - lens.y) * 0.04; }
+      if (flag.life < 600) chip.classList.remove('on');
+      if (flag.life <= 0) { flag = null; nextFlag = 2200 + Math.random() * 1800; }
+    }
+    nodes.forEach(n => { n.glow *= 0.955; if (!flag || flag.n !== n) n.flag *= 0.94; });
+    edges.forEach(e => { e.heat *= e.kind === 'fwd' ? 0.97 : 0.985; });
+
+    draw(time);
+    requestAnimationFrame(step);
+  }
+
+  function inLens(x, y) { const dx = x - lens.x, dy = y - lens.y; return dx * dx + dy * dy < lens.r * lens.r; }
+
+  function strokeEdge(e) {
+    ctx.beginPath();
+    if (e.kind === 'self') { ctx.arc(e.cx, e.cy, e.r, 0, Math.PI * 2); }
+    else { ctx.moveTo(e.a.x, e.a.y); ctx.bezierCurveTo(e.c1.x, e.c1.y, e.c2.x, e.c2.y, e.b.x, e.b.y); }
+    ctx.stroke();
+  }
+
+  function draw(time) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    // forward edges
+    ctx.lineWidth = 1; ctx.setLineDash([]);
+    edges.forEach(e => {
+      if (e.kind !== 'fwd') return;
+      ctx.strokeStyle = `rgba(${RGB.fwd}, ${0.05 + e.heat * 0.22})`; strokeEdge(e);
+    });
+    // residual + loop edges: dashed, and the dashes drift in the direction of flow
+    edges.forEach(e => {
+      if (e.kind === 'fwd') return;
+      const loop = e.kind !== 'skip';
+      ctx.setLineDash(loop ? [5, 5] : [3, 4]);
+      ctx.lineDashOffset = -time * (loop ? 0.03 : 0.02);
+      ctx.lineWidth = loop ? 1.3 : 1;
+      ctx.strokeStyle = `rgba(${RGB[e.kind]}, ${(loop ? 0.28 : 0.16) + e.heat * 0.45})`;
+      strokeEdge(e);
+      if (e.kind === 'back') {
+        // arrowhead near the end, pointing along the curve
+        const p1 = bez(e, 0.9), p2 = bez(e, 0.94), ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        ctx.setLineDash([]); ctx.fillStyle = `rgba(${RGB.back}, ${0.5 + e.heat * 0.4})`;
+        ctx.beginPath(); ctx.moveTo(p2.x + Math.cos(ang) * 5, p2.y + Math.sin(ang) * 5);
+        ctx.lineTo(p2.x + Math.cos(ang + 2.5) * 5, p2.y + Math.sin(ang + 2.5) * 5);
+        ctx.lineTo(p2.x + Math.cos(ang - 2.5) * 5, p2.y + Math.sin(ang - 2.5) * 5); ctx.fill();
+      }
+    });
+    ctx.setLineDash([]);
+    // pulses, coloured by the path they are on; loop pulses leave a short trail
+    pulses.forEach(p => {
+      const k = p.e.kind, big = k !== 'fwd';
+      const trail = big ? 5 : 1;
+      for (let i = trail - 1; i >= 0; i--) {
+        const tt = p.t - i * (6 / p.e.len);
+        if (tt < 0) continue;
+        const q = bez(p.e, tt);
+        ctx.fillStyle = `rgba(${k === 'fwd' ? '59, 130, 246' : RGB[k]}, ${0.9 * (1 - i / trail)})`;
+        ctx.beginPath(); ctx.arc(q.x, q.y, (big ? 2.2 : 1.6) * (1 - i / (trail * 1.6)), 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    // nodes
+    nodes.forEach(n => {
+      const L = inLens(n.x, n.y);
+      const r = (L ? 4.2 : 3) + n.glow * 1.6;
+      if (n.glow > 0.05) { ctx.fillStyle = `rgba(59, 130, 246, ${n.glow * 0.18})`; ctx.beginPath(); ctx.arc(n.x, n.y, r + 7 * n.glow, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = L ? '#1D4ED8' : `rgba(11, 15, 25, ${0.2 + n.glow * 0.4})`; ctx.lineWidth = L ? 1.5 : 1;
+      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (L || n.glow > 0.3) { ctx.fillStyle = `rgba(29, 78, 216, ${L ? 0.9 : n.glow})`; ctx.beginPath(); ctx.arc(n.x, n.y, r * 0.45, 0, Math.PI * 2); ctx.fill(); }
+      if (n.flag > 0.02) {
+        const ph = (time % 1400) / 1400;
+        ctx.strokeStyle = `rgba(217, 119, 6, ${n.flag * (1 - ph) * 0.8})`; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(n.x, n.y, r + 4 + ph * 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = `rgba(217, 119, 6, ${n.flag})`; ctx.beginPath(); ctx.arc(n.x, n.y, r * 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    // lens: magnified glass with a rotating scale
+    const { x, y, r } = lens;
+    const grd = ctx.createRadialGradient(x, y, r * 0.2, x, y, r);
+    grd.addColorStop(0, 'rgba(147, 197, 253, 0.10)'); grd.addColorStop(1, 'rgba(147, 197, 253, 0.02)');
+    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(29, 78, 216, 0.55)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    const rot = time * 0.0004;
+    ctx.strokeStyle = 'rgba(29, 78, 216, 0.35)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 48; i++) {
+      const a = rot + i / 48 * Math.PI * 2, l = i % 4 === 0 ? 7 : 3.5;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3));
+      ctx.lineTo(x + Math.cos(a) * (r + 3 + l), y + Math.sin(a) * (r + 3 + l)); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(29, 78, 216, 0.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(x, y, r, -rot * 2.2, -rot * 2.2 + 0.9); ctx.stroke();
+    ctx.strokeStyle = 'rgba(29, 78, 216, 0.45)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); ctx.stroke();
+  }
+
+  function setPointer(e) { const r = cv.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; lastPointer = performance.now(); }
+  cv.addEventListener('pointermove', setPointer);
+  cv.addEventListener('pointerleave', () => { pointer = null; });
+
+  layout();
+  addEventListener('resize', () => { layout(); });
+  if (reduced) {
+    for (let i = 0; i < 30; i++) spawn();
+    nodes.forEach(n => { n.glow = Math.random() * 0.5; });
+    lens.x = W * 0.55; lens.y = H * 0.45;
+    draw(0);
+    return;
+  }
+  // Pause when offscreen or the tab is hidden.
+  new IntersectionObserver(es => es.forEach(e => {
+    const was = running; running = e.isIntersecting && !document.hidden;
+    if (running && !was) { step.last = 0; requestAnimationFrame(step); }
+  })).observe(cv);
+  document.addEventListener('visibilitychange', () => {
+    const was = running; running = !document.hidden;
+    if (running && !was) { step.last = 0; requestAnimationFrame(step); }
+  });
+  requestAnimationFrame(step);
+})();
+
+/* ---------- deterministic pixel avatars, drawn in place ---------- */
+(function () {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  function cellsFor(seed) {
+    let h = hash(seed), out = [];
+    const next = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); return (h >>> 0) / 4294967296; };
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 4; x++) {
+      const r = next(); if (r < 0.44) continue;
+      const c = r > 0.82 ? '#93C5FD' : '#1D4ED8';
+      out.push([x, y, c]); if (x !== 3) out.push([6 - x, y, c]);
+    }
+    return out;
+  }
+  document.querySelectorAll('canvas.avatar').forEach(cv => {
+    const ctx = cv.getContext('2d'), cells = cellsFor(cv.dataset.seed || '');
+    if (reduced) { cells.forEach(([x, y, c]) => { ctx.fillStyle = c; ctx.fillRect(x * 3, y * 3, 3, 3); }); return; }
+    let drawn = false;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting || drawn) return; drawn = true; io.disconnect();
+      cells.sort((a, b) => a[1] - b[1] || a[0] - b[0]).forEach(([x, y, c], i) => setTimeout(() => { ctx.fillStyle = c; ctx.fillRect(x * 3, y * 3, 3, 3); }, 200 + i * 28));
+    }), { threshold: 0.4 });
+    io.observe(cv);
+  });
+})();
+</script>
 </body>
 </html>

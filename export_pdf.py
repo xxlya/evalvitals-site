@@ -29,7 +29,7 @@ PRINT_CSS = """
   .topbar::after { display: none !important; }
 
   /* Nothing may be mid-animation, whatever the media emulation did. */
-  .reveal, .reveal.in { opacity: 1 !important; transform: none !important;
+  .rv, .rv.in, .fade-up, h1 .w, .viz { opacity: 1 !important; transform: none !important;
                         transition: none !important; }
 
   /* Keep individual figures, cards and rows whole, but let a section itself
@@ -57,7 +57,7 @@ def main() -> int:
 
         page.add_style_tag(content=PRINT_CSS)
         page.evaluate(
-            "document.querySelectorAll('.reveal').forEach(e => e.classList.add('in'))"
+            "document.querySelectorAll('.rv').forEach(e => e.classList.add('in'))"
         )
         # Walk the page so anything lazy has definitely resolved.
         page.evaluate("""async () => {
@@ -71,7 +71,7 @@ def main() -> int:
         page.wait_for_timeout(1200)
 
         hidden = page.eval_on_selector_all(
-            ".reveal:not(.in)", "els => els.length"
+            ".rv:not(.in)", "els => els.length"
         )
         if hidden:
             print(f"WARNING: {hidden} block(s) still hidden — PDF may be incomplete")
