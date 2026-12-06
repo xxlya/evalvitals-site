@@ -122,7 +122,7 @@ BENCH_BAR = """
 </style>
 <header class="ev-bar">
   <a href="../"><span>←</span> evalvitals.com</a>
-  <span class="ev-tag">Benchmark</span>
+  <span class="ev-tag">GlassBox Benchmark</span>
 </header>
 """
 

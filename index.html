@@ -401,6 +401,8 @@
   .write .meta .go { width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; transition: transform .6s var(--ease), background-color .3s; }
   .write:hover .meta .go { transform: rotate(-45deg); background: var(--accent); }
   .write.big h3 { font-size: 1.85rem; }
+  .write .gb { color: var(--accent); font-weight: 600; }
+  .write .gb-mark { font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: -.02em; fill: var(--accent); }
   @media (max-width: 1060px) { .writes { grid-template-columns: 1fr 1fr; } .write.big { grid-column: 1 / -1; } }
   @media (max-width: 680px) { .writes { grid-template-columns: 1fr; } }
 
@@ -754,7 +756,7 @@
             <span class="tag">Essay</span>
             <h3>As AI capabilities explode, understanding is the scarcest capability</h3>
             <p>Why black-box patching breeds resistance once AI starts improving AI, and what medicine teaches about building instruments that read a model's internal vitals.</p>
-            <div class="meta"><span>Shaun (Xiaoxiao) Li · English &amp; 中文</span><span class="go">→</span></div>
+            <div class="meta"><span></span><span class="go">→</span></div>
           </div>
         </a>
 
@@ -779,13 +781,14 @@
               <path class="trace" d="M40 160 C 80 158, 110 150, 150 110 S 220 60, 270 55"/>
               <path class="trace b" d="M40 165 C 90 164, 130 160, 170 150 S 240 120, 270 112"/>
               <text x="154" y="52" font-family="JetBrains Mono, monospace" font-size="9" fill="#D97706" letter-spacing="1">BEFORE THE ANSWER</text>
+              <text class="gb-mark" x="52" y="80">Glass<tspan font-style="italic">Box</tspan></text>
             </svg>
           </div>
           <div class="body">
-            <span class="tag">Benchmark</span>
+            <span class="tag">GlassBox Benchmark</span>
             <h3>Can we tell an answer will go wrong before it is written?</h3>
-            <p>A technical report on white-box monitorability: probes on internal states set against text classifiers, LLM judges and introspection methods.</p>
-            <div class="meta"><span>Technical report · English</span><span class="go">→</span></div>
+            <p><b class="gb">GlassBox</b> is our technical report on white-box monitorability: probes on internal states set against text classifiers, LLM judges and introspection methods.</p>
+            <div class="meta"><span>Technical report</span><span class="go">→</span></div>
           </div>
         </a>
       </div>
