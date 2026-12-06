@@ -74,12 +74,12 @@
   .nav.hide { transform: translateY(-100%); }
   .nav-in { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 4.2rem; }
   .brand { display: inline-flex; align-items: center; color: var(--ink); }
-  .brand svg { height: 22px; width: auto; }
+  .brand svg { height: 32px; width: auto; }
   .links { display: flex; align-items: center; gap: 0.3rem; font-size: 0.88rem; font-weight: 500; }
   .links a { text-decoration: none; color: var(--ink-2); padding: 0.45rem 0.75rem; border-radius: 999px; transition: color .3s, background-color .3s; }
   .links a:hover { color: var(--ink); background: rgba(11, 15, 25, 0.045); }
   .links a.on { color: var(--accent); }
-  .links .tag-link { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .links a:not(.btn) { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
   .btn {
     position: relative; display: inline-flex; align-items: center; gap: 0.55rem;
     font-size: 0.9rem; font-weight: 600; text-decoration: none; white-space: nowrap;
@@ -101,8 +101,8 @@
   .hero { position: relative; overflow-x: clip; padding: 8.5rem 0 4rem; min-height: min(100svh, 62rem); display: flex; align-items: center; }
   .hero::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background-image: radial-gradient(rgba(11, 15, 25, 0.07) 1px, transparent 1.2px);
-    background-size: 22px 22px;
+    background-image: radial-gradient(rgba(11, 15, 25, 0.045) 1px, transparent 1.2px);
+    background-size: 28px 28px;
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 45%, #000 20%, transparent 75%);
             mask-image: radial-gradient(ellipse 70% 60% at 70% 45%, #000 20%, transparent 75%);
   }
@@ -381,7 +381,7 @@
 
   footer { border-top: 1px solid var(--hairline); padding: 3rem 0 3.5rem; font-size: .86rem; color: var(--muted); }
   .foot { display: grid; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: 2rem; }
-  .foot .brand svg { height: 24px; }
+  .foot .brand svg { height: 32px; }
   .foot p { margin-top: 1rem; max-width: 22rem; }
   .foot h4 { font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); font-weight: 600; margin-bottom: .9rem; }
   .foot ul { display: grid; gap: .5rem; }
@@ -420,8 +420,8 @@
     <nav class="links" aria-label="Primary">
       <a href="#platform">Platform</a>
       <a href="#research">Research</a>
-      <a href="#writing">Writing</a>
-      <a class="tag-link" href="./benchmark/">Benchmark</a>
+      <a href="#writing">Blog</a>
+      <a href="./benchmark/">Benchmark</a>
       <a href="#team">Team</a>
       <a class="btn solid sm keep mag" href="https://console.evalvitals.com" style="margin-left:.5rem">Console <span class="arr">→</span></a>
     </nav>
@@ -954,7 +954,7 @@
   const cv = document.getElementById('field');
   const ctx = cv.getContext('2d');
   const chip = document.getElementById('chip');
-  const LAYERS = [5, 8, 11, 13, 13, 11, 8, 5];
+  const LAYERS = [3, 5, 6, 6, 5, 3];
   const LABELS = ['refusal direction', 'evidence drift', 'hint influence', 'memorized span', 'reward shortcut', 'unsafe intent'];
   // forward = layer to layer, skip = residual connection over a layer, back/self = recurrent loops.
   const RGB = { fwd: '29, 78, 216', skip: '99, 102, 241', back: '13, 148, 136', self: '13, 148, 136' };
@@ -1004,7 +1004,7 @@
       if (li === LAYERS.length - 1) return;
       const next = byLayer[li + 1];
       layer.forEach(a => {
-        next.slice().sort((p, q) => Math.abs(p.y - a.y) - Math.abs(q.y - a.y)).slice(0, 3).forEach(b => {
+        next.slice().sort((p, q) => Math.abs(p.y - a.y) - Math.abs(q.y - a.y)).slice(0, 2).forEach(b => {
           const mx = (a.x + b.x) / 2;
           addEdge({ kind: 'fwd', a, b, c1: { x: mx, y: a.y }, c2: { x: mx, y: b.y } });
         });
@@ -1014,23 +1014,22 @@
     // Residual connections: jump one layer, bowing away from the centre so they read as bypasses.
     byLayer.forEach((layer, li) => {
       if (li > LAYERS.length - 3) return;
-      layer.forEach((a, k) => {
-        if (k % 3 !== 1) return;
-        const b = nearest(byLayer[li + 2], a.y);
-        const bow = (a.y < H / 2 ? -1 : 1) * H * 0.075, dx = b.x - a.x;
-        addEdge({ kind: 'skip', a, b, c1: { x: a.x + dx * 0.3, y: a.y + bow }, c2: { x: b.x - dx * 0.3, y: b.y + bow } });
-      });
+      // One bypass per layer, alternating over the top and under the bottom, so nothing crosses the interior.
+      const a = li % 2 === 0 ? layer[0] : layer[layer.length - 1];
+      const b = nearest(byLayer[li + 2], a.y);
+      const bow = (a.y < H / 2 ? -1 : 1) * H * 0.07, dx = b.x - a.x;
+      addEdge({ kind: 'skip', a, b, c1: { x: a.x + dx * 0.3, y: a.y + bow }, c2: { x: b.x - dx * 0.3, y: b.y + bow } });
     });
 
     // Loops: the output feeds back into the input underneath, and a shorter recurrence runs over the top.
-    const last = byLayer[LAYERS.length - 1], L1 = byLayer[1], L2 = byLayer[2], L5 = byLayer[5];
+    const last = byLayer[LAYERS.length - 1], L1 = byLayer[1], L2 = byLayer[2], L4 = byLayer[4];
     const lo = { a: last[last.length - 1], b: L1[L1.length - 1] };
     addEdge({ kind: 'back', a: lo.a, b: lo.b, c1: { x: lo.a.x + W * 0.07, y: H * 0.93 }, c2: { x: lo.b.x - W * 0.07, y: H * 0.93 } });
-    const hi = { a: L5[0], b: L2[0] };
+    const hi = { a: L4[0], b: L2[0] };
     addEdge({ kind: 'back', a: hi.a, b: hi.b, c1: { x: hi.a.x + W * 0.04, y: H * 0.0 }, c2: { x: hi.b.x - W * 0.04, y: H * 0.0 } });
 
     // Self-loops on a few hidden units: recurrence in place.
-    [[2, 3], [3, 9], [4, 2], [5, 8]].forEach(([li, k]) => {
+    [[2, 2], [3, 3]].forEach(([li, k]) => {
       const n = byLayer[li][Math.min(k, byLayer[li].length - 1)];
       const dir = n.y < H / 2 ? -1 : 1, rr = Math.max(7, W * 0.016);
       addEdge({ kind: 'self', a: n, b: n, cx: n.x, cy: n.y + dir * rr, r: rr, th0: dir > 0 ? -Math.PI / 2 : Math.PI / 2 });
@@ -1066,7 +1065,7 @@
     else { lens.tx = W * (0.5 + 0.3 * Math.sin(time * 0.00021)); lens.ty = H * (0.5 + 0.26 * Math.sin(time * 0.00033 + 1.2)); }
     lens.x += (lens.tx - lens.x) * 0.06; lens.y += (lens.ty - lens.y) * 0.06;
 
-    if (Math.random() < dt / 70 && pulses.length < 50) spawn();
+    if (Math.random() < dt / 150 && pulses.length < 22) spawn();
     pulses = pulses.filter(p => {
       p.t += p.v * (dt / 16) / p.e.len;
       if (p.t >= 1) {
@@ -1082,7 +1081,7 @@
     // Occasionally a node inside the model reads unusual: flag it.
     nextFlag -= dt;
     if (nextFlag <= 0 && !flag) {
-      const mids = nodes.filter(n => n.li >= 2 && n.li <= 5);
+      const mids = nodes.filter(n => n.li >= 1 && n.li <= 4);
       const n = mids[(Math.random() * mids.length) | 0];
       flag = { n, life: 3200, label: LABELS[(Math.random() * LABELS.length) | 0] };
       chip.textContent = flag.label;
@@ -1128,7 +1127,7 @@
       ctx.setLineDash(loop ? [5, 5] : [3, 4]);
       ctx.lineDashOffset = -time * (loop ? 0.03 : 0.02);
       ctx.lineWidth = loop ? 1.3 : 1;
-      ctx.strokeStyle = `rgba(${RGB[e.kind]}, ${(loop ? 0.28 : 0.16) + e.heat * 0.45})`;
+      ctx.strokeStyle = `rgba(${RGB[e.kind]}, ${(loop ? 0.28 : 0.26) + e.heat * 0.45})`;
       strokeEdge(e);
       if (e.kind === 'back') {
         // arrowhead near the end, pointing along the curve
@@ -1155,7 +1154,7 @@
     // nodes
     nodes.forEach(n => {
       const L = inLens(n.x, n.y);
-      const r = (L ? 4.2 : 3) + n.glow * 1.6;
+      const r = (L ? 5 : 4) + n.glow * 1.4;
       if (n.glow > 0.05) { ctx.fillStyle = `rgba(59, 130, 246, ${n.glow * 0.18})`; ctx.beginPath(); ctx.arc(n.x, n.y, r + 7 * n.glow, 0, Math.PI * 2); ctx.fill(); }
       ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = L ? '#1D4ED8' : `rgba(11, 15, 25, ${0.2 + n.glow * 0.4})`; ctx.lineWidth = L ? 1.5 : 1;
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1176,8 +1175,8 @@
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
     const rot = time * 0.0004;
     ctx.strokeStyle = 'rgba(29, 78, 216, 0.35)'; ctx.lineWidth = 1;
-    for (let i = 0; i < 48; i++) {
-      const a = rot + i / 48 * Math.PI * 2, l = i % 4 === 0 ? 7 : 3.5;
+    for (let i = 0; i < 36; i++) {
+      const a = rot + i / 36 * Math.PI * 2, l = i % 3 === 0 ? 6 : 3;
       ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3));
       ctx.lineTo(x + Math.cos(a) * (r + 3 + l), y + Math.sin(a) * (r + 3 + l)); ctx.stroke();
     }
