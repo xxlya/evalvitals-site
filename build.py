@@ -26,9 +26,9 @@ DIST = ROOT / "docs"
 
 DOMAIN = "evalvitals.com"
 DESCRIPTION = (
-    "EvalVitals builds instruments that read what happens inside AI models, "
-    "so teams can see why a model fails, prove what fixes it, and carry every "
-    "verified fix into the next model."
+    "EvalVitals reads a model's inputs, its outputs and, above all, what happens "
+    "inside it, so teams can see why a model fails, prove what fixes it, and "
+    "carry every verified fix into the next model."
 )
 FONTS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
