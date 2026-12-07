@@ -354,6 +354,62 @@
   @media (max-width: 960px) { .console-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; } }
   @media (max-width: 600px) { .console-notes { grid-template-columns: 1fr; gap: 1.2rem; } }
 
+  /* ---------- data engine & purpose-built intelligence ---------- */
+  .engine { background: var(--paper-2); border-block: 1px solid var(--hairline); }
+  .flywheel-shell {
+    border-radius: 22px; background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--hairline), var(--lift);
+    padding: clamp(1.2rem, 3vw, 2.2rem);
+  }
+  .fw-svg { width: 100%; max-width: 58rem; margin: 0 auto; height: auto; overflow: visible; }
+  .fw-svg .fw-track { fill: none; stroke: var(--hairline); stroke-width: 1.6; }
+  .fw-svg .fw-flow {
+    fill: none; stroke: url(#fwGrad); stroke-width: 2; stroke-linecap: round;
+    stroke-dasharray: 10 14; animation: fwFlow 14s linear infinite;
+  }
+  @keyframes fwFlow { to { stroke-dashoffset: -240; } }
+  .fw-svg .fw-node rect.box {
+    fill: var(--paper); stroke: var(--hairline); stroke-width: 1.4;
+    transition: fill .45s var(--ease), stroke .45s var(--ease), filter .45s var(--ease);
+  }
+  .fw-svg .fw-node.on rect.box {
+    fill: #fff; stroke: var(--accent); stroke-width: 1.8;
+    filter: drop-shadow(0 12px 24px rgba(29, 78, 216, .14));
+  }
+  .fw-svg .fw-node .num {
+    font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .14em;
+    fill: var(--muted); text-transform: uppercase; transition: fill .4s var(--ease);
+  }
+  .fw-svg .fw-node.on .num { fill: var(--accent); }
+  .fw-svg .fw-node .ttl {
+    font-family: var(--sans); font-size: 15px; font-weight: 650; fill: var(--ink);
+  }
+  .fw-svg .fw-node .sub {
+    font-family: var(--sans); font-size: 12px; fill: var(--muted);
+  }
+  .fw-svg .fw-node circle.dot { fill: var(--hairline); transition: fill .4s var(--ease); }
+  .fw-svg .fw-node.on circle.dot { fill: var(--accent); }
+  .fw-svg .fw-node circle.pulse {
+    fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: 0;
+    transform-box: fill-box; transform-origin: center;
+  }
+  .fw-svg .fw-node.on circle.pulse { animation: halo 2.4s var(--ease) infinite; }
+  .fw-svg .fw-eq { font-family: var(--mono); font-size: 11px; font-weight: 500; fill: var(--ink-2); }
+  .fw-svg .fw-eq-k { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; fill: var(--accent); }
+  .fw-svg .fw-center-bg { fill: rgba(29, 78, 216, .04); stroke: rgba(29, 78, 216, .18); stroke-width: 1; stroke-dasharray: 4 4; }
+
+  .engine-out {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.2rem, 2.4vw, 2rem);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .engine-out > div { border-top: 1px solid var(--ink); padding-top: 1rem; }
+  .engine-out .n { font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .engine-out h4 { font-size: 1.02rem; font-weight: 650; letter-spacing: -.01em; margin: .4rem 0 .35rem; }
+  .engine-out p { font-size: .9rem; color: var(--ink-2); line-height: 1.55; }
+
+  @media (max-width: 1060px) { .engine-out { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .engine-out { grid-template-columns: 1fr; } }
+
   /* ---------- scenarios ---------- */
   .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
   .card {
@@ -507,6 +563,7 @@
     <a class="brand" href="#top" aria-label="EvalVitals home"><svg viewBox="0 0 297.4 61" role="img" aria-label="EvalVitals"><use href="#ev-logo"/></svg></a>
     <nav class="links" aria-label="Primary">
       <a href="#platform">Platform</a>
+      <a href="#engine">Data Engine</a>
       <a href="#research">Research</a>
       <a href="#writing">Blog</a>
       <a href="./benchmark/">Benchmark</a>
@@ -638,13 +695,13 @@
             <div class="k">03 · Compound</div>
             <h3>EvalNext</h3>
             <div class="what">Verified fixes become better models.</div>
-            <p>Each repair, and the reason it worked, becomes training signal for the next model instead of a lesson someone has to learn again. Understanding compounds the way capability does.</p>
+            <p>Each repair, and the reason it worked, flows through our Failure Data Engine into adaptive harnesses and on-policy targeted alignment—so every deployment leaves the next model stronger and safer.</p>
             <ul>
-              <li>A memory of verified fixes, without raw customer data</li>
-              <li>Fixes that carry over when you switch models</li>
-              <li>Diagnosis that feeds directly into training</li>
+              <li>End-to-end Failure Data Engine—zero raw customer data</li>
+              <li>Mechanism-informed adaptive harnesses that transfer across models</li>
+              <li>On-policy SFT and DPO alignment from verified failure fixes</li>
             </ul>
-            <div class="row"><span class="badge">In development</span></div>
+            <div class="row"><a class="btn solid sm mag" href="#engine">Explore Data Engine <span class="arr">→</span></a></div>
           </article>
         </div>
       </div>
@@ -688,8 +745,111 @@
     </div>
   </section>
 
+  <!-- ============ DATA ENGINE & PURPOSE-BUILT INTELLIGENCE ============ -->
+  <section class="sec engine" id="engine">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eyebrow">Data engine &amp; intelligence</div>
+        <h2>Failures are the new <em>training signals.</em></h2>
+        <p>Most tools stop at a score or wrap a generic chatbot over logs. EvalVitals pairs a full-stack Failure Data Engine with our purpose-built diagnostic model and agent—connecting live capture, cross-model attribution, adaptive harnesses, and targeted alignment in one loop. This same intelligence also serves as the Analyst inside our EvalRadar console.</p>
+      </div>
+
+      <div class="flywheel-shell rv" id="flywheel">
+        <svg class="fw-svg" viewBox="0 0 840 320" role="img" aria-labelledby="fwTitle">
+          <title id="fwTitle">The EvalVitals Failure Data Flywheel connecting unified failure capture, failure intelligence, our purpose-built model and adaptive harness, and targeted alignment.</title>
+          <defs>
+            <linearGradient id="fwGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1D4ED8"/>
+              <stop offset="55%" stop-color="#3B82F6"/>
+              <stop offset="100%" stop-color="#6366F1"/>
+            </linearGradient>
+            <marker id="fwArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 2 L 8 5 L 1 8" fill="none" stroke="#1D4ED8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- Continuous circuit track -->
+          <rect class="fw-track" x="160" y="54" width="520" height="212" rx="44"/>
+          <rect class="fw-flow" x="160" y="54" width="520" height="212" rx="44"/>
+
+          <!-- Directional chevrons on the 4 segments -->
+          <path d="M415 54 L427 54" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#fwArr)"/>
+          <path d="M680 155 L680 167" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#fwArr)"/>
+          <path d="M425 266 L413 266" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#fwArr)"/>
+          <path d="M160 165 L160 153" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#fwArr)"/>
+
+          <!-- Center mathematical bridge -->
+          <rect class="fw-center-bg" x="245" y="114" width="350" height="92" rx="16"/>
+          <text class="fw-eq-k" x="420" y="137" text-anchor="middle">What the flywheel learns</text>
+          <text class="fw-eq" x="420" y="160" text-anchor="middle">P(Failure | Model, Harness, Signals)</text>
+          <text class="fw-eq" x="420" y="180" text-anchor="middle">P(Repair | Failure, Intervention)</text>
+          <text class="fw-eq-k" x="420" y="198" text-anchor="middle" style="fill:var(--muted)">Continuous learning loop</text>
+
+          <!-- Node 01: Failure Data Engine -->
+          <g class="fw-node on" data-fw="0">
+            <rect class="box" x="16" y="12" width="290" height="84" rx="14"/>
+            <circle class="pulse" cx="38" cy="33" r="6"/><circle class="dot" cx="38" cy="33" r="4"/>
+            <text class="num" x="52" y="36">01 · Data Engine</text>
+            <text class="ttl" x="32" y="61">Unified Failure Store</text>
+            <text class="sub" x="32" y="81">Matched controls · internal activations</text>
+          </g>
+
+          <!-- Node 02: Failure Intelligence -->
+          <g class="fw-node" data-fw="1">
+            <rect class="box" x="534" y="12" width="290" height="84" rx="14"/>
+            <circle class="pulse" cx="556" cy="33" r="6"/><circle class="dot" cx="556" cy="33" r="4"/>
+            <text class="num" x="570" y="36">02 · Intelligence</text>
+            <text class="ttl" x="550" y="61">Fingerprints &amp; Attribution</text>
+            <text class="sub" x="550" y="81">Failure Cards · Model vs. Harness</text>
+          </g>
+
+          <!-- Node 03: Purpose-Built Model, Agent & Adaptive Harness -->
+          <g class="fw-node" data-fw="2">
+            <rect class="box" x="534" y="224" width="290" height="84" rx="14"/>
+            <circle class="pulse" cx="556" cy="245" r="6"/><circle class="dot" cx="556" cy="245" r="4"/>
+            <text class="num" x="570" y="248">03 · Model &amp; Agent</text>
+            <text class="ttl" x="550" y="273">Purpose-Built Model &amp; Agent</text>
+            <text class="sub" x="550" y="293">Adaptive harness · EvalRadar Analyst</text>
+          </g>
+
+          <!-- Node 04: Targeted Alignment -->
+          <g class="fw-node" data-fw="3">
+            <rect class="box" x="16" y="224" width="290" height="84" rx="14"/>
+            <circle class="pulse" cx="38" cy="245" r="6"/><circle class="dot" cx="38" cy="245" r="4"/>
+            <text class="num" x="52" y="248">04 · Alignment</text>
+            <text class="ttl" x="32" y="273">Targeted Alignment</text>
+            <text class="sub" x="32" y="293">On-policy SFT/DPO · verified loop</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="engine-out">
+        <div class="rv" style="--s:0">
+          <div class="n">01 · Monitor</div>
+          <h4>Runtime Monitor</h4>
+          <p>Predicts failure risk and failure type from live behavior and internal states before the answer ships.</p>
+        </div>
+        <div class="rv" style="--s:1">
+          <div class="n">02 · Attribute</div>
+          <h4>Failure Intelligence</h4>
+          <p>Cross-model Failure Fingerprints, Model × Harness attribution, and a reusable Failure &amp; Intervention Knowledge Base.</p>
+        </div>
+        <div class="rv" style="--s:2">
+          <div class="n">03 · Intervene</div>
+          <h4>Adaptive Harness</h4>
+          <p>Matches memory, loop-breaking, verification, and steering to each model's weakness—triggered only when risk warrants the cost.</p>
+        </div>
+        <div class="rv" style="--s:3">
+          <div class="n">04 · Evolve</div>
+          <h4>Targeted Alignment</h4>
+          <p>Distills verified repairs and counterfactual steps into clean, on-policy SFT and DPO signals for the next checkpoint.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ SCENARIOS ============ -->
-  <section class="sec" id="where" style="padding-top:0">
+  <section class="sec" id="where">
     <div class="wrap">
       <div class="sec-head rv">
         <div class="eyebrow">Where it runs</div>
@@ -892,6 +1052,7 @@
       <div><h4>Products</h4><ul>
         <li><a href="https://console.evalvitals.com">EvalRadar monitoring console</a></li>
         <li><a href="https://github.com/evalvitals/evalrx">EvalRx</a></li>
+        <li><a href="#engine">Failure Data Engine</a></li>
         <li><a href="https://pypi.org/project/evalrx/">PyPI</a></li>
       </ul></div>
       <div><h4>Read</h4><ul>
@@ -1033,6 +1194,24 @@
       requestAnimationFrame(spinOrb);
     })(0);
   }
+
+  /* ---------- failure data flywheel subtle clockwise pulse ---------- */
+  (function () {
+    const root = document.getElementById('flywheel');
+    if (!root || reduced) return;
+    const nodes = Array.from(root.querySelectorAll('.fw-node'));
+    let cur = 0, timer = null;
+    function step() {
+      cur = (cur + 1) % nodes.length;
+      nodes.forEach((n, idx) => n.classList.toggle('on', idx === cur));
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { if (!timer) timer = setInterval(step, 2800); }
+        else if (timer) { clearInterval(timer); timer = null; }
+      }), { threshold: 0.25 }).observe(root);
+    }
+  })();
 
   /* ---------- console demo player ---------- */
   (function () {
