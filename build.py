@@ -141,8 +141,8 @@ def build_benchmark() -> None:
             html_attrs=' data-theme="light"',
             title=f"{title} — EvalVitals",
             description=(
-                "Can we tell, before a model answers, whether this particular answer "
-                "will go wrong? A technical report on white-box monitorability."
+                "Can we tell, before a model answers, whether this request "
+                "is likely to go wrong? A technical report on white-box monitorability."
             ),
             og_type="article", asset_prefix="../", fonts="", reset=RESET,
             body=BENCH_BAR + body.strip(),
